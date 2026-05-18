@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="تطبيق تعليم اللغة الإنجليزية البحرية - يعمل بدون إنترنت">
+<title>Maritime English | الإنجليزية البحرية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap');
+
+:root {
+  --navy: #0a1628;
+  --navy2: #122040;
+  --teal: #0d9488;
+  --teal2: #14b8a6;
+  --gold: #f59e0b;
+  --gold2: #fbbf24;
+  --blue: #1e40af;
+  --blue2: #3b82f6;
+  --red: #dc2626;
+  --green: #16a34a;
+  --purple: #7c3aed;
+  --bg: #0f172a;
+  --bg2: #1e293b;
+  --bg3: #263349;
+  --card: #1e293b;
+  --card2: #263349;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --radius: 14px;
+  --radius2: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'Cairo', 'Tajawal', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 4px; }
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--navy2);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; right: 0; bottom: 0;
+  z-index: 100;
+  transition: transform .3s ease;
+}
+.sidebar-logo {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-text {
+  font-size: 18px; font-weight: 900;
+  color: var(--teal2);
+  line-height: 1.2;
+}
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.xp-bar-wrap { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.xp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.xp-label { font-size: 11px; color: var(--text3); }
+.xp-value { font-size: 13px; font-weight: 700; color: var(--gold); }
+.streak { font-size: 11px; color: var(--gold2); }
+.xp-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.xp-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 3px; transition: width .5s ease; }
+
+.nav { flex: 1; overflow-y: auto; padding: 8px; }
+.nav-section { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; padding: 12px 8px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius2);
+  cursor: pointer; transition: all .2s;
+  margin-bottom: 2px; font-size: 13px;
+  color: var(--text2);
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--teal); color: #fff; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-right: auto; background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; }
+
+/* ── MAIN ── */
+.main {
+  margin-right: 260px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  padding: 14px 24px;
+  background: var(--navy2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 50;
+}
+.menu-btn {
+  display: none; background: none; border: none;
+  color: var(--text2); cursor: pointer; font-size: 22px; padding: 4px;
+}
+.topbar-title { font-size: 16px; font-weight: 700; }
+.search-wrap { flex: 1; max-width: 360px; position: relative; }
+.search-input {
+  width: 100%; padding: 8px 14px 8px 36px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; color: var(--text); font-family: var(--font);
+  font-size: 13px; outline: none; transition: border .2s;
+  direction: rtl;
+}
+.search-input:focus { border-color: var(--teal); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; }
+.tts-btn {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 20px; color: var(--teal2); padding: 6px 14px;
+  cursor: pointer; font-size: 12px; font-family: var(--font);
+  transition: all .2s;
+}
+.tts-btn:hover { background: var(--teal); color: #fff; }
+
+/* ── CONTENT ── */
+.content { flex: 1; padding: 24px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--navy2), var(--bg3));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px; margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '⚓'; position: absolute;
+  left: -10px; top: -20px;
+  font-size: 120px; opacity: 0.04;
+  pointer-events: none;
+}
+.hero-title { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+.hero-sub { font-size: 14px; color: var(--text2); margin-bottom: 18px; }
+.hero-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.stat { background: var(--bg3); border-radius: var(--radius2); padding: 12px 18px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 900; color: var(--teal2); }
+.stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.card-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.card-sub { font-size: 12px; color: var(--text2); }
+
+/* ── LEVEL CARDS ── */
+.level-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px; cursor: pointer;
+  transition: all .25s;
+  position: relative; overflow: hidden;
+}
+.level-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.level-card.beginner { border-top: 3px solid var(--green); }
+.level-card.elementary { border-top: 3px solid var(--blue2); }
+.level-card.intermediate { border-top: 3px solid var(--purple); }
+.level-card.maritime { border-top: 3px solid var(--teal2); }
+.level-card.chief { border-top: 3px solid var(--gold); }
+.level-card.oiler { border-top: 3px solid var(--red); }
+.level-icon { font-size: 28px; margin-bottom: 10px; }
+.level-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.level-desc { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.level-progress { }
+.progress-bar { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+.progress-text { font-size: 11px; color: var(--text3); display: flex; justify-content: space-between; }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 18px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title { font-size: 18px; font-weight: 900; }
+.section-icon { font-size: 22px; }
+.back-btn {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; color: var(--text2); padding: 6px 14px;
+  cursor: pointer; font-size: 12px; font-family: var(--font);
+  margin-right: auto; transition: all .2s;
+}
+.back-btn:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* ── VOCAB TABLE ── */
+.vocab-table { width: 100%; border-collapse: collapse; }
+.vocab-table th {
+  background: var(--navy2); padding: 10px 14px; text-align: right;
+  font-size: 12px; color: var(--teal2); font-weight: 700;
+  border-bottom: 2px solid var(--teal);
+  position: sticky; top: 0;
+}
+.vocab-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  font-size: 13px; vertical-align: middle;
+}
+.vocab-table tr:hover td { background: var(--bg3); }
+.vocab-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.en-word { font-weight: 700; color: var(--teal2); font-size: 14px; }
+.ar-word { color: var(--text); }
+.sy-word { color: var(--gold2); font-size: 12px; }
+.pronunc { color: var(--text3); font-size: 11px; font-style: italic; direction: ltr; }
+.play-btn {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  color: var(--teal2); font-size: 12px; transition: all .2s;
+  white-space: nowrap;
+}
+.play-btn:hover { background: var(--teal); color: #fff; }
+
+/* ── FLASHCARD ── */
+.flashcard-wrap { max-width: 480px; margin: 0 auto; }
+.flashcard {
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 40px 30px;
+  text-align: center;
+  cursor: pointer;
+  min-height: 240px;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  transition: transform .3s ease;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.flashcard:hover { transform: scale(1.02); }
+.fc-category { font-size: 11px; color: var(--text3); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.fc-en { font-size: 32px; font-weight: 900; color: var(--teal2); margin-bottom: 10px; }
+.fc-ar { font-size: 18px; color: var(--text); margin-bottom: 6px; }
+.fc-sy { font-size: 14px; color: var(--gold2); margin-bottom: 6px; }
+.fc-pronunc { font-size: 13px; color: var(--text3); font-style: italic; direction: ltr; }
+.fc-example { font-size: 12px; color: var(--text2); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); max-width: 360px; line-height: 1.6; }
+.fc-tap-hint { font-size: 11px; color: var(--text3); margin-top: 12px; }
+
+.flashcard-controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+.fc-btn {
+  flex: 1; max-width: 110px; padding: 12px 8px;
+  border-radius: 12px; border: none; cursor: pointer;
+  font-family: var(--font); font-weight: 700; font-size: 13px;
+  transition: all .2s;
+}
+.fc-btn.again { background: rgba(220,38,38,0.15); color: #f87171; border: 1px solid rgba(220,38,38,0.3); }
+.fc-btn.hard { background: rgba(245,158,11,0.15); color: var(--gold2); border: 1px solid rgba(245,158,11,0.3); }
+.fc-btn.good { background: rgba(59,130,246,0.15); color: var(--blue2); border: 1px solid rgba(59,130,246,0.3); }
+.fc-btn.easy { background: rgba(20,184,166,0.15); color: var(--teal2); border: 1px solid rgba(20,184,166,0.3); }
+.fc-btn:hover { filter: brightness(1.3); transform: translateY(-1px); }
+
+.fc-counter { text-align: center; font-size: 12px; color: var(--text3); margin-top: 12px; }
+
+/* ── QUIZ ── */
+.quiz-card {
+  background: var(--card2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 28px; max-width: 600px; margin: 0 auto;
+}
+.quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.quiz-q-ar { font-size: 13px; color: var(--teal2); margin-bottom: 20px; }
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiz-opt {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 16px; cursor: pointer;
+  font-size: 13px; text-align: center; transition: all .2s;
+  font-family: var(--font);
+}
+.quiz-opt:hover:not(.disabled) { background: var(--card2); border-color: var(--teal); }
+.quiz-opt.correct { background: rgba(22,163,74,0.2); border-color: var(--green); color: #86efac; }
+.quiz-opt.wrong { background: rgba(220,38,38,0.2); border-color: var(--red); color: #fca5a5; }
+.quiz-opt.disabled { cursor: default; }
+.quiz-feedback {
+  margin-top: 16px; padding: 12px 16px;
+  border-radius: 10px; font-size: 13px; line-height: 1.6;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: rgba(22,163,74,0.15); border: 1px solid rgba(22,163,74,0.3); color: #86efac; }
+.quiz-feedback.wrong { background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3); color: #fca5a5; }
+.quiz-progress-bar { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; margin-bottom: 20px; }
+.quiz-progress-fill { height: 100%; background: var(--teal); transition: width .4s; }
+.quiz-nav { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+.btn {
+  padding: 10px 22px; border-radius: 10px; border: none;
+  cursor: pointer; font-family: var(--font); font-weight: 700;
+  font-size: 13px; transition: all .2s;
+}
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal2); }
+.btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+.btn-secondary:hover { background: var(--card2); color: var(--text); }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold2); }
+
+/* ── DIALOGUE ── */
+.dialogue-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+}
+.dlg-title { font-size: 14px; font-weight: 700; color: var(--gold2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.dlg-line { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; }
+.dlg-line.a { background: rgba(13,148,136,0.1); border-right: 3px solid var(--teal); }
+.dlg-line.b { background: rgba(30,64,175,0.1); border-right: 3px solid var(--blue2); }
+.dlg-speaker { font-size: 11px; font-weight: 700; color: var(--teal2); margin-bottom: 4px; }
+.dlg-line.b .dlg-speaker { color: var(--blue2); }
+.dlg-en { font-size: 13px; font-weight: 600; direction: ltr; text-align: left; margin-bottom: 3px; }
+.dlg-ar { font-size: 12px; color: var(--text2); }
+.dlg-sy { font-size: 11px; color: var(--gold2); }
+
+/* ── RULE BOX ── */
+.rule-box {
+  background: linear-gradient(135deg, rgba(13,148,136,0.1), rgba(30,64,175,0.1));
+  border: 1px solid rgba(13,148,136,0.3);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+}
+.rule-title { font-size: 14px; font-weight: 700; color: var(--teal2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.rule-body { font-size: 13px; line-height: 1.8; color: var(--text2); }
+.rule-example { font-size: 12px; color: var(--gold2); margin-top: 8px; direction: ltr; text-align: left; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block; padding: 2px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: 700;
+  margin: 2px;
+}
+.tag-teal { background: rgba(13,148,136,0.2); color: var(--teal2); }
+.tag-gold { background: rgba(245,158,11,0.2); color: var(--gold2); }
+.tag-blue { background: rgba(59,130,246,0.2); color: var(--blue2); }
+.tag-red { background: rgba(220,38,38,0.2); color: #f87171; }
+.tag-green { background: rgba(22,163,74,0.2); color: #86efac; }
+.tag-purple { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+
+/* ── NOTE BOX ── */
+.note-box {
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.25);
+  border-radius: var(--radius2); padding: 14px 16px; margin-bottom: 14px;
+  font-size: 13px; color: var(--text2); line-height: 1.7;
+}
+.note-box .note-icon { color: var(--gold2); margin-left: 4px; }
+
+/* ── SEARCH RESULTS ── */
+.search-results {
+  display: none; position: absolute;
+  top: 100%; right: 0; left: 0;
+  background: var(--navy2); border: 1px solid var(--border2);
+  border-radius: 12px; max-height: 300px; overflow-y: auto;
+  z-index: 200; margin-top: 4px; box-shadow: var(--shadow);
+}
+.search-result-item {
+  padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+.search-result-item:hover { background: var(--bg3); }
+.search-result-item:last-child { border-bottom: none; }
+.sri-en { font-size: 13px; font-weight: 700; color: var(--teal2); }
+.sri-ar { font-size: 12px; color: var(--text2); }
+
+/* ── ACHIEVEMENT TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 24px;
+  background: var(--navy2); border: 1px solid var(--gold);
+  border-radius: 14px; padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateX(-200%); transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  z-index: 999; max-width: 300px;
+}
+.toast.show { transform: translateX(0); }
+.toast-icon { font-size: 28px; }
+.toast-text .t1 { font-size: 13px; font-weight: 700; color: var(--gold2); }
+.toast-text .t2 { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── XP POPUP ── */
+.xp-popup {
+  position: fixed; pointer-events: none;
+  font-size: 16px; font-weight: 900; color: var(--gold2);
+  z-index: 999; opacity: 0;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.xp-popup.animate {
+  animation: xpFloat 1.5s ease-out forwards;
+}
+@keyframes xpFloat {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-60px); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-right: 0; }
+  .menu-btn { display: block; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .quiz-opts { grid-template-columns: 1fr; }
+  .hero-stats { gap: 10px; }
+  .content { padding: 14px; }
+  .flashcard { padding: 28px 18px; }
+  .fc-en { font-size: 24px; }
+}
+
+/* ── OVERLAY ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 99;
+}
+.overlay.show { display: block; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 7px 16px; border-radius: 20px;
+  border: 1px solid var(--border2); background: var(--bg3);
+  color: var(--text2); cursor: pointer; font-family: var(--font);
+  font-size: 12px; font-weight: 600; transition: all .2s;
+}
+.tab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+.tab-btn:hover:not(.active) { background: var(--card2); color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── CHIEF ENGINEER SPECIAL ── */
+.chief-hero {
+  background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+  border: 1px solid rgba(245,158,11,0.3);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+.chief-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--gold); color: var(--navy);
+  padding: 4px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 700; margin-bottom: 12px;
+}
+
+/* ── OILER SPECIAL ── */
+.oiler-hero {
+  background: linear-gradient(135deg, rgba(220,38,38,0.1), rgba(220,38,38,0.03));
+  border: 1px solid rgba(220,38,38,0.25);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+
+/* ── TABLE WRAPPER ── */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn .4s ease; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+.pulse { animation: pulse 2s infinite; }
+</style>
+</head>
+<body>
+
+<!-- Overlay for mobile sidebar -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">🏆</div>
+  <div class="toast-text">
+    <div class="t1" id="toastTitle">إنجاز جديد!</div>
+    <div class="t2" id="toastMsg">أكملت أول درس بحري</div>
+  </div>
+</div>
+
+<!-- App Layout -->
+<div class="app">
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">⚓ Maritime English</div>
+    <div class="logo-sub">الإنجليزية البحرية · يعمل أوفلاين</div>
+  </div>
+
+  <div class="xp-bar-wrap">
+    <div class="xp-row">
+      <span class="xp-label">نقاط XP</span>
+      <span class="xp-value" id="xpDisplay">0</span>
+    </div>
+    <div class="xp-row">
+      <span class="streak">🔥 <span id="streakDisplay">0</span> يوم متواصل</span>
+      <span class="xp-label" id="levelDisplay">المبتدئ</span>
+    </div>
+    <div class="xp-bar">
+      <div class="xp-fill" id="xpBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">الرئيسية</div>
+    <div class="nav-item active" onclick="showSection('home')">
+      <span class="nav-icon">🏠</span> الرئيسية
+    </div>
+    <div class="nav-item" onclick="showSection('flashcards')">
+      <span class="nav-icon">🃏</span> بطاقات الحفظ
+      <span class="nav-badge" id="dueCount">0</span>
+    </div>
+    <div class="nav-item" onclick="showSection('quiz')">
+      <span class="nav-icon">❓</span> الاختبار
+    </div>
+    <div class="nav-item" onclick="showSection('dictionary')">
+      <span class="nav-icon">📚</span> القاموس
+    </div>
+
+    <div class="nav-section">مستويات التعلم</div>
+    <div class="nav-item" onclick="showSection('beginner')">
+      <span class="nav-icon">🌱</span> المبتدئ
+    </div>
+    <div class="nav-item" onclick="showSection('elementary')">
+      <span class="nav-icon">📖</span> الابتدائي
+    </div>
+    <div class="nav-item" onclick="showSection('intermediate')">
+      <span class="nav-icon">🎯</span> المتوسط
+    </div>
+
+    <div class="nav-section">اللغة البحرية ⚓</div>
+    <div class="nav-item" onclick="showSection('maritime')">
+      <span class="nav-icon">🚢</span> البحرية العامة
+    </div>
+    <div class="nav-item" onclick="showSection('chief')">
+      <span class="nav-icon">⭐</span> Chief Engineer
+    </div>
+    <div class="nav-item" onclick="showSection('oiler')">
+      <span class="nav-icon">🔧</span> الزيّات / Oiler
+    </div>
+    <div class="nav-item" onclick="showSection('emergency')">
+      <span class="nav-icon">🚨</span> الطوارئ
+    </div>
+    <div class="nav-item" onclick="showSection('radio')">
+      <span class="nav-icon">📻</span> الراديو VHF
+    </div>
+    <div class="nav-item" onclick="showSection('dialogues')">
+      <span class="nav-icon">💬</span> محادثات حقيقية
+    </div>
+
+    <div class="nav-section">التقدم</div>
+    <div class="nav-item" onclick="showSection('progress')">
+      <span class="nav-icon">📊</span> إحصائياتي
+    </div>
+  </nav>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">الرئيسية</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن كلمة..." oninput="doSearch(this.value)">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <button class="tts-btn" onclick="speakDemo()">🔊 نطق</button>
+  </div>
+
+  <div class="content">
+
+<!-- ══════════════════════════════════════════
+     HOME SECTION
+══════════════════════════════════════════ -->
+<div class="section active" id="sec-home">
+  <div class="hero fade-in">
+    <div class="hero-title">أهلاً بك في Maritime English 🚢</div>
+    <div class="hero-sub">تعلم الإنجليزية البحرية من الصفر — بالفصحى والسوري والنطق — يعمل 100% بدون إنترنت</div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">500+</div>
+        <div class="stat-lbl">مفردة بحرية</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-lbl">مستويات تعلم</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">40+</div>
+        <div class="stat-lbl">محادثة حقيقية</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-lbl">أوفلاين</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3 fade-in">
+    <div class="level-card beginner" onclick="showSection('beginner')">
+      <div class="level-icon">🌱</div>
+      <div class="level-name">المبتدئ</div>
+      <div class="level-desc">الحروف، التحيات، الأرقام، الضمائر، الجمل الأولى</div>
+      <div class="progress-text"><span>الدروس</span><span id="prog-beg">0 / 7</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--green);width:0%" id="pbar-beg"></div></div>
+    </div>
+    <div class="level-card elementary" onclick="showSection('elementary')">
+      <div class="level-icon">📖</div>
+      <div class="level-name">الابتدائي</div>
+      <div class="level-desc">المطعم، التسوق، المطار، الفندق، الطقس، الاتجاهات</div>
+      <div class="progress-text"><span>الدروس</span><span id="prog-elem">0 / 7</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--blue2);width:0%" id="pbar-elem"></div></div>
+    </div>
+    <div class="level-card intermediate" onclick="showSection('intermediate')">
+      <div class="level-icon">🎯</div>
+      <div class="level-name">المتوسط</div>
+      <div class="level-desc">الأزمنة، الرسائل، التعبير عن الرأي، القواعد</div>
+      <div class="progress-text"><span>الدروس</span><span id="prog-int">0 / 4</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--purple);width:0%" id="pbar-int"></div></div>
+    </div>
+    <div class="level-card maritime" onclick="showSection('maritime')">
+      <div class="level-icon">🚢</div>
+      <div class="level-name">البحرية</div>
+      <div class="level-desc">السفينة، المحركات، الملاحة، الميناء، السلامة</div>
+      <div class="progress-text"><span>الوحدات</span><span id="prog-mar">0 / 8</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--teal2);width:0%" id="pbar-mar"></div></div>
+    </div>
+    <div class="level-card chief" onclick="showSection('chief')">
+      <div class="level-icon">⭐</div>
+      <div class="level-name">Chief Engineer</div>
+      <div class="level-desc">مصطلحات وجمل ومحادثات كبير المهندسين البحريين</div>
+      <div class="progress-text"><span>الوحدات</span><span id="prog-chief">0 / 6</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--gold);width:0%" id="pbar-chief"></div></div>
+    </div>
+    <div class="level-card oiler" onclick="showSection('oiler')">
+      <div class="level-icon">🔧</div>
+      <div class="level-name">الزيّات / Oiler</div>
+      <div class="level-desc">مصطلحات الزيّات والموتورمان — غرفة المحركات</div>
+      <div class="progress-text"><span>الوحدات</span><span id="prog-oil">0 / 5</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="background:var(--red);width:0%" id="pbar-oil"></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="section-header">
+      <span class="section-icon">⚡</span>
+      <span class="section-title">ابدأ الآن</span>
+    </div>
+    <div class="grid2">
+      <div class="card" style="cursor:pointer" onclick="showSection('flashcards')">
+        <div style="font-size:28px;margin-bottom:8px">🃏</div>
+        <div class="card-title">بطاقات الحفظ الذكية</div>
+        <div class="card-sub">راجع الكلمات بنظام التكرار الفاصل (SRS) — الأفضل للحفظ الدائم</div>
+        <div style="margin-top:12px"><span class="tag tag-teal">SRS Algorithm</span> <span class="tag tag-gold">أوفلاين</span></div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="showSection('quiz')">
+        <div style="font-size:28px;margin-bottom:8px">❓</div>
+        <div class="card-title">اختبار تفاعلي</div>
+        <div class="card-sub">اختبر معرفتك بالمفردات البحرية وكسب نقاط XP</div>
+        <div style="margin-top:12px"><span class="tag tag-blue">اختيار متعدد</span> <span class="tag tag-green">XP Points</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FLASHCARDS SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-flashcards">
+  <div class="section-header">
+    <span class="section-icon">🃏</span>
+    <span class="section-title">بطاقات الحفظ الذكية</span>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+    <button class="tab-btn active" onclick="setFcDeck('all',this)">الكل</button>
+    <button class="tab-btn" onclick="setFcDeck('beginner',this)">مبتدئ</button>
+    <button class="tab-btn" onclick="setFcDeck('maritime',this)">بحري</button>
+    <button class="tab-btn" onclick="setFcDeck('chief',this)">Chief Engineer</button>
+    <button class="tab-btn" onclick="setFcDeck('oiler',this)">Oiler</button>
+    <button class="tab-btn" onclick="setFcDeck('emergency',this)">طوارئ</button>
+  </div>
+
+  <div class="flashcard-wrap">
+    <div class="flashcard" onclick="flipCard()" id="flashcard">
+      <div class="fc-category" id="fcCategory">Maritime</div>
+      <div class="fc-en" id="fcEn">Loading...</div>
+      <div class="fc-ar" id="fcAr"></div>
+      <div class="fc-sy" id="fcSy"></div>
+      <div class="fc-pronunc" id="fcPronunc"></div>
+      <div class="fc-example" id="fcExample"></div>
+      <div class="fc-tap-hint" id="fcHint">انقر للإظهار</div>
+    </div>
+    <div class="flashcard-controls">
+      <button class="fc-btn again" onclick="rateCard(1)">مجدداً<br><small>Again</small></button>
+      <button class="fc-btn hard" onclick="rateCard(2)">صعب<br><small>Hard</small></button>
+      <button class="fc-btn good" onclick="rateCard(4)">جيد<br><small>Good</small></button>
+      <button class="fc-btn easy" onclick="rateCard(5)">سهل<br><small>Easy</small></button>
+    </div>
+    <div class="fc-counter" id="fcCounter">البطاقة 1 من 50</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     QUIZ SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-quiz">
+  <div class="section-header">
+    <span class="section-icon">❓</span>
+    <span class="section-title">الاختبار التفاعلي</span>
+  </div>
+  <div id="quizContainer">
+    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+      <button class="tab-btn active" onclick="startQuiz('all',this)">الكل</button>
+      <button class="tab-btn" onclick="startQuiz('maritime',this)">بحري</button>
+      <button class="tab-btn" onclick="startQuiz('chief',this)">Chief</button>
+      <button class="tab-btn" onclick="startQuiz('oiler',this)">Oiler</button>
+      <button class="tab-btn" onclick="startQuiz('emergency',this)">طوارئ</button>
+    </div>
+    <div class="quiz-card fade-in">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressBar" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:16px">
+        <span id="quizCounter">السؤال 1 / 10</span>
+        <span id="quizScore">النتيجة: 0</span>
+      </div>
+      <div class="quiz-q" id="quizQuestion">ما معنى كلمة "Engine Room"؟</div>
+      <div class="quiz-q-ar" id="quizQuestionAr"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuestion()" style="display:none">التالي ←</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DICTIONARY SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-dictionary">
+  <div class="section-header">
+    <span class="section-icon">📚</span>
+    <span class="section-title">القاموس البحري</span>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="tab-btn active" onclick="filterDict('all',this)">الكل</button>
+    <button class="tab-btn" onclick="filterDict('beginner',this)">مبتدئ</button>
+    <button class="tab-btn" onclick="filterDict('maritime',this)">بحري</button>
+    <button class="tab-btn" onclick="filterDict('engine',this)">محركات</button>
+    <button class="tab-btn" onclick="filterDict('chief',this)">Chief</button>
+    <button class="tab-btn" onclick="filterDict('oiler',this)">Oiler</button>
+    <button class="tab-btn" onclick="filterDict('safety',this)">سلامة</button>
+    <button class="tab-btn" onclick="filterDict('radio',this)">راديو</button>
+  </div>
+  <div class="table-wrap">
+    <table class="vocab-table" id="dictTable">
+      <thead>
+        <tr>
+          <th>الإنجليزية</th>
+          <th>الفصحى</th>
+          <th>السوري</th>
+          <th>اللفظ</th>
+          <th>نطق</th>
+        </tr>
+      </thead>
+      <tbody id="dictBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     BEGINNER SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-beginner">
+  <div class="section-header">
+    <span class="section-icon">🌱</span>
+    <span class="section-title">المستوى الأول: المبتدئ</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('beg','alphabet',this)">الحروف</button>
+    <button class="tab-btn" onclick="switchTab('beg','greetings',this)">التحيات</button>
+    <button class="tab-btn" onclick="switchTab('beg','numbers',this)">الأرقام</button>
+    <button class="tab-btn" onclick="switchTab('beg','pronouns',this)">الضمائر</button>
+    <button class="tab-btn" onclick="switchTab('beg','verbs',this)">الأفعال</button>
+    <button class="tab-btn" onclick="switchTab('beg','sentences',this)">جمل</button>
+    <button class="tab-btn" onclick="switchTab('beg','time',this)">الوقت</button>
+  </div>
+
+  <div class="tab-content active" id="beg-alphabet">
+    <div class="rule-box">
+      <div class="rule-title">📌 الحروف الإنجليزية – The Alphabet</div>
+      <div class="rule-body">اللغة الإنجليزية تحتوي على <strong>26 حرفاً</strong>، كل حرف له شكل كبير وصغير. الحروف المتحركة (Vowels) هي: A, E, I, O, U</div>
+    </div>
+    <div class="table-wrap" id="alphabetTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-greetings">
+    <div class="rule-box">
+      <div class="rule-title">💬 التحيات والتعارف – Greetings</div>
+      <div class="rule-body">التحيات هي أول ما تحتاجه. تعلّمها جيداً لأنها تُفتح كل الأبواب!</div>
+    </div>
+    <div class="table-wrap" id="greetingsTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-numbers">
+    <div class="rule-box">
+      <div class="rule-title">🔢 الأرقام – Numbers</div>
+      <div class="rule-body">الأرقام ضرورية في العمل البحري. في العمل على السفن يُستخدم نظام 24 ساعة دائماً: 14:00 = fourteen hundred hours</div>
+    </div>
+    <div class="table-wrap" id="numbersTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-pronouns">
+    <div class="rule-box">
+      <div class="rule-title">👤 الضمائر – Pronouns</div>
+      <div class="rule-body">الضمائر هي قلب الجملة الإنجليزية. يجب حفظها لأنها تُستخدم في كل جملة.<br>
+      <span class="rule-example">I am / You are / He is / She is / It is / We are / They are</span></div>
+    </div>
+    <div class="table-wrap" id="pronounsTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-verbs">
+    <div class="rule-box">
+      <div class="rule-title">⚡ الأفعال الأساسية – Basic Verbs</div>
+      <div class="rule-body">أهم 25 فعل تحتاجها يومياً في البحر وفي الحياة. مع ضمائر He/She/It نضيف s للفعل.</div>
+    </div>
+    <div class="table-wrap" id="verbsTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-sentences">
+    <div class="rule-box">
+      <div class="rule-title">📝 الجمل الأساسية والنفي والأسئلة</div>
+      <div class="rule-body">
+        <strong>النفي:</strong> am not / is not (isn't) / are not (aren't) / do not (don't)<br>
+        <strong>الأسئلة:</strong> What? Where? Who? When? Why? How?
+      </div>
+    </div>
+    <div class="table-wrap" id="sentencesTableWrap"></div>
+  </div>
+
+  <div class="tab-content" id="beg-time">
+    <div class="rule-box">
+      <div class="rule-title">⏰ الوقت والتاريخ – Time & Date</div>
+      <div class="rule-body">في البحر يُستخدم نظام 24 ساعة:<br>
+      <span class="rule-example">08:00 = zero eight hundred | 14:30 = fourteen thirty | 00:00 = midnight</span></div>
+    </div>
+    <div class="table-wrap" id="timeTableWrap"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ELEMENTARY SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-elementary">
+  <div class="section-header">
+    <span class="section-icon">📖</span>
+    <span class="section-title">المستوى الثاني: الابتدائي</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('elem','restaurant',this)">المطعم</button>
+    <button class="tab-btn" onclick="switchTab('elem','shopping',this)">التسوق</button>
+    <button class="tab-btn" onclick="switchTab('elem','airport',this)">المطار</button>
+    <button class="tab-btn" onclick="switchTab('elem','hotel',this)">الفندق</button>
+    <button class="tab-btn" onclick="switchTab('elem','directions',this)">الاتجاهات</button>
+    <button class="tab-btn" onclick="switchTab('elem','weather',this)">الطقس</button>
+    <button class="tab-btn" onclick="switchTab('elem','phone',this)">الهاتف</button>
+  </div>
+  <div id="elemTabsContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     INTERMEDIATE SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-intermediate">
+  <div class="section-header">
+    <span class="section-icon">🎯</span>
+    <span class="section-title">المستوى الثالث: المتوسط</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('int','tenses',this)">الأزمنة</button>
+    <button class="tab-btn" onclick="switchTab('int','opinions',this)">التعبير عن الرأي</button>
+    <button class="tab-btn" onclick="switchTab('int','emails',this)">الرسائل</button>
+    <button class="tab-btn" onclick="switchTab('int','prepositions',this)">حروف الجر</button>
+  </div>
+  <div id="intTabsContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MARITIME SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-maritime">
+  <div class="section-header">
+    <span class="section-icon">🚢</span>
+    <span class="section-title">اللغة البحرية – Maritime English</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('mar','shipparts',this)">أجزاء السفينة</button>
+    <button class="tab-btn" onclick="switchTab('mar','engineroom',this)">غرفة المحركات</button>
+    <button class="tab-btn" onclick="switchTab('mar','navigation',this)">الملاحة</button>
+    <button class="tab-btn" onclick="switchTab('mar','safety',this)">السلامة</button>
+    <button class="tab-btn" onclick="switchTab('mar','cargo',this)">الشحن</button>
+    <button class="tab-btn" onclick="switchTab('mar','jobs',this)">الوظائف</button>
+    <button class="tab-btn" onclick="switchTab('mar','port',this)">الميناء</button>
+    <button class="tab-btn" onclick="switchTab('mar','inspection',this)">التفتيش</button>
+  </div>
+  <div id="marTabsContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHIEF ENGINEER SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-chief">
+  <div class="chief-hero">
+    <div class="chief-badge">⭐ Chief Engineer | كبير المهندسين</div>
+    <div style="font-size:18px;font-weight:900;margin-bottom:8px">مصطلحات وجمل كبير المهندسين</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">
+      هذا القسم مخصص كلياً لكبير المهندسين (Chief Engineer). يشمل كل المصطلحات الفنية والأوامر والتقارير والمحادثات اليومية في غرفة المحركات.
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('chief','vocab',this)">مفردات Chief</button>
+    <button class="tab-btn" onclick="switchTab('chief','commands',this)">الأوامر</button>
+    <button class="tab-btn" onclick="switchTab('chief','reports',this)">التقارير</button>
+    <button class="tab-btn" onclick="switchTab('chief','meetings',this)">الاجتماعات</button>
+    <button class="tab-btn" onclick="switchTab('chief','problems',this)">المشاكل والحلول</button>
+    <button class="tab-btn" onclick="switchTab('chief','dialogues',this)">محادثات</button>
+  </div>
+  <div id="chiefTabsContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     OILER SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-oiler">
+  <div class="oiler-hero">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px">🔧 Oiler · Motorman | الزيّات</div>
+    <div style="font-size:18px;font-weight:900;margin-bottom:8px">مصطلحات الزيّات والموتورمان</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7">
+      قسم مخصص للزيّات والموتورمان. يشمل مصطلحات التزليق، الصيانة اليومية، المضخات، والتواصل مع المهندسين.
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('oil','vocab',this)">مفردات Oiler</button>
+    <button class="tab-btn" onclick="switchTab('oil','lubrication',this)">التزليق</button>
+    <button class="tab-btn" onclick="switchTab('oil','pumps',this)">المضخات</button>
+    <button class="tab-btn" onclick="switchTab('oil','maintenance',this)">الصيانة</button>
+    <button class="tab-btn" onclick="switchTab('oil','dialogues',this)">محادثات</button>
+  </div>
+  <div id="oilTabsContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EMERGENCY SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-emergency">
+  <div class="section-header">
+    <span class="section-icon">🚨</span>
+    <span class="section-title">حالات الطوارئ – Emergency</span>
+  </div>
+  <div class="note-box">
+    <span class="note-icon">⚠️</span>
+    في حالات الطوارئ يجب أن تتصرف بسرعة وتتواصل بوضوح. هذه المصطلحات والجمل قد تُنقذ أرواحاً.
+  </div>
+  <div id="emergencyContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RADIO SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-radio">
+  <div class="section-header">
+    <span class="section-icon">📻</span>
+    <span class="section-title">الراديو البحري VHF</span>
+  </div>
+  <div id="radioContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DIALOGUES SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-dialogues">
+  <div class="section-header">
+    <span class="section-icon">💬</span>
+    <span class="section-title">محادثات حقيقية – Real Dialogues</span>
+  </div>
+  <div id="dialoguesContent"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PROGRESS SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-progress">
+  <div class="section-header">
+    <span class="section-icon">📊</span>
+    <span class="section-title">إحصائياتي وتقدمي</span>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:8px">⭐</div>
+      <div class="card-title">إجمالي النقاط XP</div>
+      <div style="font-size:36px;font-weight:900;color:var(--gold)" id="statXP">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:8px">🔥</div>
+      <div class="card-title">الأيام المتواصلة</div>
+      <div style="font-size:36px;font-weight:900;color:var(--teal2)" id="statStreak">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:8px">✅</div>
+      <div class="card-title">الاختبارات الصحيحة</div>
+      <div style="font-size:36px;font-weight:900;color:var(--green)" id="statCorrect">0</div>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:8px">🃏</div>
+      <div class="card-title">بطاقات راجعتها</div>
+      <div style="font-size:36px;font-weight:900;color:var(--purple)" id="statCards">0</div>
+    </div>
+  </div>
+  <div style="margin-top:20px">
+    <div class="card-title" style="margin-bottom:12px">🏆 الإنجازات</div>
+    <div id="achievementsList" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+  </div>
+  <div style="margin-top:20px;text-align:center">
+    <button class="btn btn-secondary" onclick="if(confirm('هل تريد إعادة تعيين كل البيانات؟')){resetAll()}">🔄 إعادة تعيين البيانات</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  MARITIME ENGLISH APP — Complete Data & Logic
+// ══════════════════════════════════════════════════════════════
+
+// ── STATE ──────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('meState') || '{}');
+state = Object.assign({ xp:0, streak:0, lastDate:'', correct:0, cards:0,
+  fcIndex:0, fcDeck:'all', fcShowing:false, quizScore:0, quizIndex:0,
+  quizDeck:'all', achievements:[] }, state);
+let quizQuestions = [], currentSection = 'home';
+
+// ── SAVE STATE ─────────────────────────────────────────────────
+function saveState() { localStorage.setItem('meState', JSON.stringify(state)); }
+
+// ── XP SYSTEM ─────────────────────────────────────────────────
+const LEVELS = [
+  {min:0,    name:'المبتدئ',       next:200},
+  {min:200,  name:'الابتدائي',     next:600},
+  {min:600,  name:'المتوسط',       next:1200},
+  {min:1200, name:'المتقدم',       next:2000},
+  {min:2000, name:'بحار محترف',    next:3500},
+  {min:3500, name:'كبير مهندسين',  next:9999},
+];
+function addXP(amount, x, y) {
+  state.xp += amount;
+  // streak
+  const today = new Date().toDateString();
+  if (state.lastDate !== today) {
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    state.streak = (state.lastDate === yesterday) ? state.streak + 1 : 1;
+    state.lastDate = today;
+  }
+  saveState(); updateXPUI();
+  // floating +XP
+  const pop = document.createElement('div');
+  pop.className = 'xp-popup';
+  pop.textContent = '+' + amount + ' XP';
+  pop.style.cssText = `left:${x||200}px;top:${y||200}px;`;
+  document.body.appendChild(pop);
+  requestAnimationFrame(() => pop.classList.add('animate'));
+  setTimeout(() => pop.remove(), 1600);
+  checkAchievements();
+}
+function updateXPUI() {
+  const lvl = LEVELS.filter(l => state.xp >= l.min).pop();
+  const ni = LEVELS[LEVELS.indexOf(lvl)+1] || lvl;
+  const pct = Math.min(100, ((state.xp - lvl.min) / (ni.next - lvl.min)) * 100);
+  document.getElementById('xpDisplay').textContent = state.xp.toLocaleString();
+  document.getElementById('streakDisplay').textContent = state.streak;
+  document.getElementById('levelDisplay').textContent = lvl.name;
+  document.getElementById('xpBar').style.width = pct + '%';
+  document.getElementById('statXP').textContent = state.xp.toLocaleString();
+  document.getElementById('statStreak').textContent = state.streak;
+  document.getElementById('statCorrect').textContent = state.correct;
+  document.getElementById('statCards').textContent = state.cards;
+}
+
+// ── ACHIEVEMENTS ───────────────────────────────────────────────
+const ACHIEVEMENTS = [
+  {key:'first_card', icon:'🃏', name:'أول بطاقة', msg:'راجعت أول بطاقة حفظ!', cond:()=>state.cards>=1},
+  {key:'cards10',    icon:'🎯', name:'10 بطاقات',  msg:'راجعت 10 بطاقات!',      cond:()=>state.cards>=10},
+  {key:'cards50',    icon:'🏆', name:'50 بطاقة',   msg:'راجعت 50 بطاقة!',       cond:()=>state.cards>=50},
+  {key:'xp100',      icon:'⭐', name:'100 XP',     msg:'وصلت لـ 100 نقطة!',      cond:()=>state.xp>=100},
+  {key:'xp500',      icon:'💎', name:'500 XP',     msg:'وصلت لـ 500 نقطة!',      cond:()=>state.xp>=500},
+  {key:'streak3',    icon:'🔥', name:'3 أيام',     msg:'3 أيام متواصلة!',         cond:()=>state.streak>=3},
+  {key:'streak7',    icon:'🌟', name:'أسبوع كامل', msg:'أسبوع متواصل — رائع!',   cond:()=>state.streak>=7},
+  {key:'correct10',  icon:'✅', name:'10 صح',      msg:'10 إجابات صحيحة!',         cond:()=>state.correct>=10},
+  {key:'maritime',   icon:'⚓', name:'بحار',       msg:'وصلت لقسم اللغة البحرية!',cond:()=>state.xp>=50},
+];
+function checkAchievements() {
+  let newOne = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.achievements.includes(a.key) && a.cond()) {
+      state.achievements.push(a.key);
+      showToast(a.icon, a.name, a.msg);
+      newOne = true;
+    }
+  });
+  if (newOne) { saveState(); renderAchievements(); }
+}
+function renderAchievements() {
+  const el = document.getElementById('achievementsList');
+  if (!el) return;
+  el.innerHTML = ACHIEVEMENTS.map(a => {
+    const earned = state.achievements.includes(a.key);
+    return `<div style="background:${earned?'rgba(13,148,136,0.15)':'var(--bg3)'};border:1px solid ${earned?'var(--teal)':'var(--border)'};border-radius:10px;padding:10px 14px;opacity:${earned?1:0.4};text-align:center;min-width:80px">
+      <div style="font-size:22px">${a.icon}</div>
+      <div style="font-size:11px;font-weight:700;margin-top:4px">${a.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(icon, title, msg) {
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── TTS ───────────────────────────────────────────────────────
+function speak(text, lang='en-US') {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.85; u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+function speakDemo() { speak("Good morning Captain. The engine room is ready.", 'en-US'); }
+
+// ── NAVIGATION ────────────────────────────────────────────────
+const sectionNames = {
+  home:'الرئيسية', flashcards:'بطاقات الحفظ', quiz:'الاختبار', dictionary:'القاموس',
+  beginner:'المستوى المبتدئ', elementary:'المستوى الابتدائي', intermediate:'المستوى المتوسط',
+  maritime:'اللغة البحرية', chief:'Chief Engineer', oiler:'الزيّات / Oiler',
+  emergency:'حالات الطوارئ', radio:'الراديو VHF', dialogues:'محادثات حقيقية', progress:'إحصائياتي'
+};
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-'+name)?.classList.add('active');
+  document.getElementById('topbarTitle').textContent = sectionNames[name] || name;
+  currentSection = name;
+  closeSidebar();
+  // lazy render
+  if (name === 'dictionary') renderDict('all');
+  if (name === 'flashcards') renderFlashcard();
+  if (name === 'quiz') { initQuiz('all'); }
+  if (name === 'chief') renderChiefTabs('vocab');
+  if (name === 'oiler') renderOilerTabs('vocab');
+  if (name === 'emergency') renderEmergency();
+  if (name === 'radio') renderRadio();
+  if (name === 'dialogues') renderDialogues();
+  if (name === 'progress') { renderAchievements(); updateXPUI(); }
+  if (name === 'beginner') { renderBeginnerTabs(); }
+  if (name === 'elementary') renderElemTabs('restaurant');
+  if (name === 'intermediate') renderIntTabs('tenses');
+  if (name === 'maritime') renderMarTabs('shipparts');
+  window.scrollTo(0, 0);
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(group, tab, btn) {
+  document.querySelectorAll(`#sec-${group} .tab-btn`).forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`#sec-${group} .tab-content`).forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const el = document.getElementById(`${group}-${tab}`);
+  if (el) el.classList.add('active');
+  // delegate rendering
+  if (group === 'chief') renderChiefTabs(tab);
+  if (group === 'oil') renderOilerTabs(tab);
+  if (group === 'elem') renderElemTabs(tab);
+  if (group === 'int') renderIntTabs(tab);
+  if (group === 'mar') renderMarTabs(tab);
+  if (group === 'beg') renderBeginnerTab(tab);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  ALL VOCABULARY DATA
+// ══════════════════════════════════════════════════════════════
+const VOCAB = [
+// ── BEGINNER ──────────────────────────────────────────────────
+{en:'Good morning',  ar:'صباح الخير',     sy:'صباحو',              p:'غود مورنينغ',    cat:'beginner'},
+{en:'Good evening',  ar:'مساء الخير',     sy:'مسا الخير',          p:'غود إيڤنينغ',   cat:'beginner'},
+{en:'Good night',    ar:'تصبح على خير',   sy:'تصبح على خير',       p:'غود نايت',       cat:'beginner'},
+{en:'How are you?',  ar:'كيف حالك؟',      sy:'كيفك؟',              p:'هاو آر يو؟',     cat:'beginner'},
+{en:"I'm fine",      ar:'أنا بخير',       sy:'منيح',               p:'آيم فاين',       cat:'beginner'},
+{en:'Thank you',     ar:'شكراً',          sy:'شكراً / يسلمو',       p:'ثانك يو',        cat:'beginner'},
+{en:"You're welcome",ar:'عفواً',          sy:'عفواً / أهلاً',       p:'يور ويلكم',      cat:'beginner'},
+{en:'Please',        ar:'من فضلك',        sy:'لو سمحت',            p:'بليز',           cat:'beginner'},
+{en:'Excuse me',     ar:'عفواً / المعذرة',sy:'عفواً / سامحني',     p:'إكسكيوز مي',     cat:'beginner'},
+{en:"I'm sorry",     ar:'أنا آسف',        sy:'آسف / معذرة',        p:'آيم سوري',       cat:'beginner'},
+{en:'Yes',           ar:'نعم',            sy:'أيوا / آه',           p:'يِس',            cat:'beginner'},
+{en:'No',            ar:'لا',             sy:'لا',                  p:'نو',             cat:'beginner'},
+{en:'I am',          ar:'أنا',            sy:'أنا',                 p:'آي آم',          cat:'beginner'},
+{en:'You are',       ar:'أنت',            sy:'أنت / أنتِ',          p:'يو آر',          cat:'beginner'},
+{en:'He is',         ar:'هو',             sy:'هو',                  p:'هي إز',          cat:'beginner'},
+{en:'We are',        ar:'نحن',            sy:'نحنا',                p:'وي آر',          cat:'beginner'},
+{en:'My name is',    ar:'اسمي',           sy:'اسمي',                p:'ماي نيم إز',     cat:'beginner'},
+{en:'I work',        ar:'أعمل / أشتغل',  sy:'بشتغل',               p:'آي ووركس',       cat:'beginner'},
+{en:'I need',        ar:'أحتاج',          sy:'بدي / محتاج',         p:'آي نيد',         cat:'beginner'},
+{en:'I want',        ar:'أريد',           sy:'بدي',                 p:'آي وانت',        cat:'beginner'},
+{en:'I understand',  ar:'أفهم',           sy:'فاهم / عم فهم',       p:'آي أندرستاند',   cat:'beginner'},
+{en:"I don't understand",ar:'لا أفهم',   sy:'ما فاهم',             p:'آي دونت أندرستاند',cat:'beginner'},
+{en:'Speak slowly',  ar:'تكلم ببطء',     sy:'حكي بشوي',            p:'سبيك سلولي',     cat:'beginner'},
+{en:'Repeat please', ar:'كرر من فضلك',   sy:'كرر لو سمحت',         p:'ريبيت بليز',     cat:'beginner'},
+// ── MARITIME ──────────────────────────────────────────────────
+{en:'Engine Room',   ar:'غرفة المحركات', sy:'غرفة الماتورات',      p:'إنجن روم',       cat:'maritime'},
+{en:'Bridge',        ar:'جسر القيادة',   sy:'جسر القيادة',          p:'بريدج',          cat:'maritime'},
+{en:'Captain',       ar:'القبطان',       sy:'الكابتن',             p:'كابتن',           cat:'maritime'},
+{en:'Deck',          ar:'سطح السفينة',   sy:'ظهر السفينة',          p:'ديك',            cat:'maritime'},
+{en:'Port side',     ar:'الجانب الأيسر', sy:'اليسار',              p:'پورت سايد',       cat:'maritime'},
+{en:'Starboard',     ar:'الجانب الأيمن', sy:'اليمين',              p:'ستارورد',         cat:'maritime'},
+{en:'Bow',           ar:'مقدمة السفينة', sy:'مقدمة السفينة',        p:'باو',            cat:'maritime'},
+{en:'Stern',         ar:'مؤخرة السفينة', sy:'مؤخرة السفينة',        p:'ستيرن',          cat:'maritime'},
+{en:'Propeller',     ar:'المروحة',       sy:'المروحة / الدفاشة',   p:'پروپيلر',        cat:'maritime'},
+{en:'Rudder',        ar:'دفة السفينة',   sy:'الدفة',               p:'رَدر',            cat:'maritime'},
+{en:'Anchor',        ar:'مرساة',         sy:'مرساة',               p:'أنكر',            cat:'maritime'},
+{en:'Gangway',       ar:'درج الصعود',    sy:'ممر الدخول',           p:'غانغوي',         cat:'maritime'},
+{en:'Life jacket',   ar:'سترة النجاة',   sy:'جاكيت النجاة',         p:'لايف جاكيت',    cat:'safety'},
+{en:'Lifeboat',      ar:'قارب النجاة',   sy:'قارب النجاة',          p:'لايفبوت',        cat:'safety'},
+{en:'Muster station',ar:'محطة التجمع',   sy:'نقطة التجمع',          p:'مَستر ستيشن',   cat:'safety'},
+{en:'Fire extinguisher',ar:'طفاية الحريق',sy:'طفاية الحريق',       p:'فاير إكستينغويشر',cat:'safety'},
+{en:'EPIRB',         ar:'راديو الطوارئ', sy:'جهاز الطوارئ',         p:'إيبيرب',         cat:'safety'},
+{en:'Fuel oil',      ar:'زيت الوقود',    sy:'الفيول',               p:'فيول أويل',      cat:'engine'},
+{en:'Lubricating oil',ar:'زيت التزليق', sy:'زيت التزليق',           p:'لوبريكيتينغ أويل',cat:'oiler'},
+{en:'Main engine',   ar:'المحرك الرئيسي',sy:'المحرك الكبير',        p:'مين إنجن',       cat:'engine'},
+{en:'Generator',     ar:'مولّد كهربائي', sy:'جنراتور',              p:'جِنِريتر',      cat:'engine'},
+{en:'Pump',          ar:'مضخة',          sy:'طلمبة',               p:'پَمب',            cat:'engine'},
+{en:'Valve',         ar:'صمام',          sy:'صمام',                p:'ڤالف',            cat:'engine'},
+{en:'Pressure gauge',ar:'مقياس الضغط',  sy:'مانيميتر',             p:'پريشر غيدج',    cat:'engine'},
+{en:'Temperature gauge',ar:'مقياس الحرارة',sy:'ترمومتر',           p:'تيمبرَتشر غيدج',cat:'engine'},
+{en:'Compressor',    ar:'ضاغط هواء',     sy:'كومبرسور',             p:'كومپريسر',      cat:'engine'},
+{en:'Boiler',        ar:'غلاية بخار',    sy:'بويلر',               p:'بويلر',          cat:'engine'},
+{en:'Bilge pump',    ar:'مضخة القاع',    sy:'طلمبة البيلج',         p:'بيلج پَمب',     cat:'oiler'},
+{en:'Separator',     ar:'فاصل',          sy:'سيباريتور',            p:'سِپاريتر',      cat:'engine'},
+{en:'Heat exchanger',ar:'مبادل حراري',  sy:'مبادل حراري',           p:'هيت إكستشينجر', cat:'engine'},
+{en:'Bearing',       ar:'محمل',          sy:'كراسي / محمل',          p:'بيرينغ',        cat:'engine'},
+{en:'Piston',        ar:'مكبس',          sy:'بيستون',               p:'پيستَن',         cat:'engine'},
+{en:'Turbocharger',  ar:'مضخة شحن الهواء',sy:'تيربو',              p:'تيربوتشارجر',   cat:'engine'},
+{en:'Injection pump',ar:'مضخة الحقن',   sy:'طلمبة الحقن',           p:'إنجكشن پَمب',  cat:'engine'},
+// ── CHIEF ENGINEER ────────────────────────────────────────────
+{en:'Chief Engineer',ar:'كبير المهندسين',sy:'الشيف إنجنير',         p:'تشيف إنجِنير',  cat:'chief'},
+{en:'Engine logbook',ar:'سجل المحركات', sy:'دفتر المحركات',         p:'إنجن لوغ بوك', cat:'chief'},
+{en:'Planned maintenance',ar:'الصيانة المخططة',sy:'الصيانة المخططة',p:'پلاند مينتِنَنس',cat:'chief'},
+{en:'Running hours',ar:'ساعات التشغيل', sy:'ساعات التشغيل',         p:'رَنينغ آورز',  cat:'chief'},
+{en:'Defect report',ar:'تقرير العطل',   sy:'تقرير العطل',           p:'ديفيكت ريبورت',cat:'chief'},
+{en:'Spare parts',   ar:'قطع الغيار',   sy:'قطع الغيار',            p:'سپير پارتس',   cat:'chief'},
+{en:'Overhaul',      ar:'صيانة شاملة',  sy:'صيانة شاملة',           p:'أوفرهول',      cat:'chief'},
+{en:'Safety officer',ar:'ضابط السلامة', sy:'ضابط السلامة',          p:'سيفتي أوفيسر', cat:'chief'},
+{en:'Watch schedule',ar:'جدول المناوبات',sy:'جدول المناوبات',       p:'ووتش شيديول',  cat:'chief'},
+{en:'Fuel consumption',ar:'استهلاك الوقود',sy:'استهلاك الوقود',    p:'فيول كونسَمشن',cat:'chief'},
+{en:'Oil analysis',  ar:'تحليل الزيت',  sy:'تحليل الزيت',           p:'أويل أناليسس', cat:'chief'},
+{en:'Cylinder overhaut',ar:'فحص الأسطوانة',sy:'فحص السلندر',       p:'سيليندر أوفرهول',cat:'chief'},
+{en:'Performance report',ar:'تقرير الأداء',sy:'تقرير الأداء',       p:'بيرفورمنس ريبورت',cat:'chief'},
+{en:'Draft survey',  ar:'مسح الغاطس',   sy:'مسح الغاطس',            p:'درافت سيرڤي',  cat:'chief'},
+{en:'Deviation',     ar:'انحراف / شذوذ',sy:'انحراف',                p:'ديڤييشن',      cat:'chief'},
+// ── OILER ────────────────────────────────────────────────────
+{en:'Oiler',         ar:'الزيّات',       sy:'الزيّات',               p:'أويلر',         cat:'oiler'},
+{en:'Motorman',      ar:'عامل المحركات', sy:'موتورمان',              p:'موتورمان',      cat:'oiler'},
+{en:'Grease nipple', ar:'حلمة الشحم',   sy:'حلمة الشحم',            p:'غريس نيپل',    cat:'oiler'},
+{en:'Oil level',     ar:'مستوى الزيت',  sy:'مستوى الزيت',           p:'أويل ليڤل',    cat:'oiler'},
+{en:'Oil change',    ar:'تغيير الزيت',  sy:'تغيير الزيت',           p:'أويل تشينج',   cat:'oiler'},
+{en:'Filter change', ar:'تغيير الفلتر', sy:'تغيير الفلتر',          p:'فيلتر تشينج',  cat:'oiler'},
+{en:'Grease gun',    ar:'مسدس الشحم',   sy:'مسدس الشحم',            p:'غريس غَن',     cat:'oiler'},
+{en:'Drip tray',     ar:'صينية التسرب', sy:'صينية الزيت',           p:'دريب تري',     cat:'oiler'},
+{en:'Seal',          ar:'حشية / ختم',   sy:'حشية',                  p:'سيل',          cat:'oiler'},
+{en:'Gasket',        ar:'جوانة',        sy:'جوانة',                 p:'غاسكيت',       cat:'oiler'},
+{en:'Shaft seal',    ar:'حشية العمود',  sy:'حشية الشافت',           p:'شافت سيل',     cat:'oiler'},
+{en:'Viscosity',     ar:'اللزوجة',      sy:'اللزوجة',               p:'ڤيسكوسيتي',   cat:'oiler'},
+{en:'Sump',          ar:'خزان الزيت السفلي',sy:'البانيو',           p:'سَمپ',          cat:'oiler'},
+// ── EMERGENCY ────────────────────────────────────────────────
+{en:'Mayday',        ar:'نداء استغاثة', sy:'ميداي',                 p:'ميداي',         cat:'emergency'},
+{en:'Fire!',         ar:'حريق!',        sy:'حريق!',                 p:'فاير!',          cat:'emergency'},
+{en:'Man overboard!',ar:'سقط شخص في البحر!',sy:'طاح شخص بالبحر!', p:'مان أوفربورد!', cat:'emergency'},
+{en:'Abandon ship!', ar:'أخلوا السفينة!',sy:'أخلوا السفينة!',       p:'أبندن شيب!',   cat:'emergency'},
+{en:'All hands on deck!',ar:'الجميع على السطح!',sy:'الكل ع الظهر!',p:'أول هاندز أون ديك!',cat:'emergency'},
+{en:'Emergency stations!',ar:'محطات الطوارئ!',sy:'مراكز الطوارئ!', p:'إميرجنسي ستيشنز!',cat:'emergency'},
+{en:'Sound the alarm!',ar:'اضرب جرس الإنذار!',sy:'فرجّن الإنذار!',  p:'ساوند ذا الارم!',cat:'emergency'},
+{en:'Life jacket on!',ar:'البس سترة النجاة!',sy:'لبّس جاكيت النجاة!',p:'لايف جاكيت أون!',cat:'emergency'},
+{en:'The ship is sinking',ar:'السفينة تغرق',sy:'السفينة عم تغرق',  p:'ذا شيب إز سينكينغ',cat:'emergency'},
+{en:'Send distress signal',ar:'أرسل إشارة استغاثة',sy:'ابعث إشارة نجدة',p:'سيند ديسترِس سيغنل',cat:'emergency'},
+{en:'Distress call',ar:'نداء استغاثة', sy:'نداء استغاثة',           p:'ديسترِس كول',  cat:'emergency'},
+// ── RADIO ────────────────────────────────────────────────────
+{en:'Over',          ar:'انتهيت، تفضل', sy:'تفضل / خلصت',          p:'أوفر',          cat:'radio'},
+{en:'Out',           ar:'انتهت المكالمة',sy:'خلصنا',                p:'آوت',           cat:'radio'},
+{en:'Roger',         ar:'استلمت / فهمت',sy:'وصلت / فهمت',           p:'روجر',          cat:'radio'},
+{en:'Wilco',         ar:'استلمت وسأنفذ',sy:'وصلت ورح أنفذ',         p:'ويلكو',         cat:'radio'},
+{en:'Stand by',      ar:'انتظر',        sy:'استنى',                 p:'ستاند باي',     cat:'radio'},
+{en:'Say again',     ar:'أعد ما قلته', sy:'كرر',                   p:'سي أغين',       cat:'radio'},
+{en:'Negative',      ar:'لا',           sy:'لا',                    p:'نيغاتيف',       cat:'radio'},
+{en:'Affirmative',   ar:'نعم',          sy:'أيوا',                  p:'أفيرماتيف',    cat:'radio'},
+{en:'Channel 16',    ar:'القناة 16 (طوارئ)',sy:'القناة 16',          p:'تشانل سيكستين',cat:'radio'},
+{en:'Our position is',ar:'موقعنا هو',  sy:'موقعنا',                 p:'آور پوزيشن إز',cat:'radio'},
+];
+
+// ── FLASHCARD DATA ─────────────────────────────────────────────
+function getFlashcardDeck(deck) {
+  if (deck === 'all') return VOCAB;
+  if (deck === 'emergency') return VOCAB.filter(v => v.cat === 'emergency');
+  return VOCAB.filter(v => v.cat === deck);
+}
+
+let fcDeckItems = [], fcShown = false;
+function setFcDeck(deck, btn) {
+  document.querySelectorAll('#sec-flashcards .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  state.fcDeck = deck; state.fcIndex = 0; fcShown = false;
+  fcDeckItems = shuffle([...getFlashcardDeck(deck)]);
+  saveState(); renderFlashcard();
+}
+function shuffle(a) { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function renderFlashcard() {
+  if (!fcDeckItems.length) fcDeckItems = shuffle([...getFlashcardDeck(state.fcDeck || 'all')]);
+  const idx = state.fcIndex % fcDeckItems.length;
+  const card = fcDeckItems[idx];
+  if (!card) return;
+  fcShown = false;
+  document.getElementById('fcCategory').textContent = catLabel(card.cat);
+  document.getElementById('fcEn').textContent = card.en;
+  document.getElementById('fcAr').textContent = fcShown ? card.ar : '';
+  document.getElementById('fcSy').textContent = fcShown ? '(سوري) ' + card.sy : '';
+  document.getElementById('fcPronunc').textContent = fcShown ? card.p : '';
+  document.getElementById('fcExample').textContent = '';
+  document.getElementById('fcHint').textContent = 'انقر لإظهار الترجمة';
+  document.getElementById('fcCounter').textContent = `البطاقة ${idx + 1} من ${fcDeckItems.length}`;
+}
+function catLabel(c) {
+  const m={beginner:'مبتدئ',maritime:'بحري',engine:'محركات',oiler:'زيّات',chief:'Chief Engineer',safety:'سلامة',emergency:'طوارئ',radio:'راديو'};
+  return m[c] || c;
+}
+function flipCard() {
+  if (fcShown) return;
+  fcShown = true;
+  const idx = state.fcIndex % fcDeckItems.length;
+  const card = fcDeckItems[idx];
+  document.getElementById('fcAr').textContent = card.ar;
+  document.getElementById('fcSy').textContent = '(سوري) ' + card.sy;
+  document.getElementById('fcPronunc').textContent = '🔊 ' + card.p;
+  document.getElementById('fcHint').textContent = 'قيّم معرفتك أدناه';
+  speak(card.en);
+}
+function rateCard(quality) {
+  if (!fcShown) { flipCard(); return; }
+  state.fcIndex = (state.fcIndex + 1) % fcDeckItems.length;
+  state.cards++;
+  const xpMap = {1:2, 2:3, 4:5, 5:8};
+  addXP(xpMap[quality] || 3, 300, 200);
+  fcShown = false;
+  saveState();
+  renderFlashcard();
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────
+let quizData = [], quizIdx = 0, quizScoreLocal = 0, quizAnswered = false;
+
+function initQuiz(deck) {
+  let pool = deck === 'all' ? VOCAB : VOCAB.filter(v => v.cat === deck);
+  pool = shuffle([...pool]).slice(0, 10);
+  quizData = pool.map(v => {
+    const distractors = shuffle(VOCAB.filter(x => x.ar !== v.ar)).slice(0, 3).map(x => x.ar);
+    const opts = shuffle([v.ar, ...distractors]);
+    return { en: v.en, correct: v.ar, sy: v.sy, p: v.p, opts };
+  });
+  quizIdx = 0; quizScoreLocal = 0; state.quizScore = 0;
+  renderQuizQuestion();
+}
+function startQuiz(deck, btn) {
+  document.querySelectorAll('#sec-quiz .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  initQuiz(deck);
+}
+function renderQuizQuestion() {
+  if (quizIdx >= quizData.length) { showQuizResult(); return; }
+  const q = quizData[quizIdx];
+  quizAnswered = false;
+  document.getElementById('quizProgressBar').style.width = (quizIdx / quizData.length * 100) + '%';
+  document.getElementById('quizCounter').textContent = `السؤال ${quizIdx + 1} / ${quizData.length}`;
+  document.getElementById('quizScore').textContent = `النتيجة: ${quizScoreLocal}`;
+  document.getElementById('quizQuestion').textContent = `ما معنى كلمة "${q.en}"؟`;
+  document.getElementById('quizQuestionAr').textContent = '';
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizNextBtn').style.display = 'none';
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = q.opts.map(o =>
+    `<div class="quiz-opt" onclick="checkAnswer(this,'${o.replace(/'/g,"\\'")}','${q.correct.replace(/'/g,"\\'")}','${q.en.replace(/'/g,"\\'")}','${q.sy.replace(/'/g,"\\'")}','${q.p.replace(/'/g,"\\'")}')">
+      ${o}
+    </div>`
+  ).join('');
+}
+function checkAnswer(el, chosen, correct, en, sy, p) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.classList.add('disabled'); if(o.textContent.trim()===correct) o.classList.add('correct'); });
+  const isCorrect = chosen === correct;
+  if (isCorrect) { el.classList.add('correct'); quizScoreLocal++; state.correct++; addXP(10, 400, 300); }
+  else { el.classList.add('wrong'); }
+  const fb = document.getElementById('quizFeedback');
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = isCorrect
+    ? `✅ ممتاز! "${en}" = ${correct}<br><small>(سوري: ${sy}) · لفظ: ${p}</small>`
+    : `❌ الصواب: ${correct}<br><small>"${en}" لفظه: ${p} — (سوري: ${sy})</small>`;
+  document.getElementById('quizNextBtn').style.display = 'inline-block';
+  speak(en);
+}
+function nextQuestion() { quizIdx++; renderQuizQuestion(); }
+function showQuizResult() {
+  const pct = Math.round(quizScoreLocal / quizData.length * 100);
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-card fade-in" style="text-align:center">
+      <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=50?'👍':'💪'}</div>
+      <div style="font-size:22px;font-weight:900;margin-bottom:8px">
+        ${quizScoreLocal} / ${quizData.length} صحيح
+      </div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:20px">
+        ${pct}% — ${pct>=80?'ممتاز! أحسنت!':pct>=50?'جيد، واصل التعلم!':'استمر في المراجعة!'}
+      </div>
+      <div style="margin-bottom:20px">
+        <span class="tag tag-gold">+${quizScoreLocal*10} XP</span>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="initQuiz('all');document.getElementById('quizContainer').innerHTML='';;showSection('quiz')">🔄 مرة أخرى</button>
+        <button class="btn btn-gold" onclick="showSection('flashcards')">🃏 بطاقات الحفظ</button>
+      </div>
+    </div>`;
+  saveState();
+}
+
+// ── DICTIONARY ────────────────────────────────────────────────
+function renderDict(filter) {
+  const items = filter === 'all' ? VOCAB : VOCAB.filter(v => v.cat === filter);
+  document.getElementById('dictBody').innerHTML = items.map(v => `
+    <tr>
+      <td><span class="en-word">${v.en}</span></td>
+      <td><span class="ar-word">${v.ar}</span></td>
+      <td><span class="sy-word">${v.sy}</span></td>
+      <td><span class="pronunc">${v.p}</span></td>
+      <td><button class="play-btn" onclick="speak('${v.en.replace(/'/g,"\\'")}')">🔊</button></td>
+    </tr>`).join('');
+}
+function filterDict(filter, btn) {
+  document.querySelectorAll('#sec-dictionary .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderDict(filter);
+}
+
+// ── SEARCH ────────────────────────────────────────────────────
+function doSearch(q) {
+  const res = document.getElementById('searchResults');
+  if (q.length < 2) { res.style.display = 'none'; return; }
+  const matches = VOCAB.filter(v =>
+    v.en.toLowerCase().includes(q.toLowerCase()) ||
+    v.ar.includes(q) || v.sy.includes(q)
+  ).slice(0, 8);
+  if (!matches.length) { res.style.display = 'none'; return; }
+  res.style.display = 'block';
+  res.innerHTML = matches.map(v => `
+    <div class="search-result-item" onclick="speak('${v.en.replace(/'/g,"\\'")}');this.parentElement.style.display='none'">
+      <div class="sri-en">${v.en} <small style="color:var(--text3);direction:ltr">(${v.p})</small></div>
+      <div class="sri-ar">${v.ar} · <span style="color:var(--gold2)">${v.sy}</span></div>
+    </div>`).join('');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) document.getElementById('searchResults').style.display = 'none';
+});
+
+// ══════════════════════════════════════════════════════════════
+//  SECTION RENDERERS
+// ══════════════════════════════════════════════════════════════
+
+function makeTable(rows, headers=['الإنجليزية','الفصحى','السوري','اللفظ','نطق']) {
+  return `<table class="vocab-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr>
+    <td><span class="en-word">${r[0]}</span></td>
+    <td><span class="ar-word">${r[1]}</span></td>
+    <td><span class="sy-word">${r[2]}</span></td>
+    <td><span class="pronunc">${r[3]}</span></td>
+    <td><button class="play-btn" onclick="speak('${r[0].replace(/'/g,"\\'")}')">🔊</button></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+// ── BEGINNER TABS ─────────────────────────────────────────────
+function renderBeginnerTabs() { renderBeginnerTab('alphabet'); }
+function renderBeginnerTab(tab) {
+  const wraps = { alphabet:'alphabetTableWrap', greetings:'greetingsTableWrap', numbers:'numbersTableWrap',
+    pronouns:'pronounsTableWrap', verbs:'verbsTableWrap', sentences:'sentencesTableWrap', time:'timeTableWrap' };
+  const el = document.getElementById(wraps[tab]);
+  if (!el || el.innerHTML) return;
+  const data = {
+    alphabet:[
+      ['A a','الحرف الأول','أول حرف','إي – apple'],['B b','ب','ب','بي – boy'],['C c','س/ك','س/ك','سي – cat'],
+      ['D d','د','د','دي – dog'],['E e','إي','إي','إي – egg'],['F f','ف','ف','إف – fish'],
+      ['G g','ج/غ','ج/غ','جي – girl'],['H h','ه','ه','إيتش – house'],['I i','آي','آي','آي – ice'],
+      ['J j','ج','ج','جاي – jump'],['K k','ك','ك','كاي – key'],['L l','ل','ل','إل – lamp'],
+      ['M m','م','م','إم – man'],['N n','ن','ن','إن – night'],['O o','أو','أو','أو – orange'],
+      ['P p','ب','ب','بي – pen'],['Q q','ك','ك','كيو – queen'],['R r','ر','ر','آر – road'],
+      ['S s','س','س','إس – sea'],['T t','ت','ت','تي – table'],['U u','يو','يو','يو – under'],
+      ['V v','ف','ف','في – voice'],['W w','و','و','دبليو – water'],['X x','كس','كس','إكس – box'],
+      ['Y y','ي','ي','واي – year'],['Z z','ز','ز','زد – zero'],
+    ],
+    greetings:VOCAB.filter(v=>v.cat==='beginner').map(v=>[v.en,v.ar,v.sy,v.p]),
+    numbers:[
+      ['Zero','صفر','صفر','زيرو'],['One','واحد','واحد','وَن'],['Two','اثنان','تنين','تو'],
+      ['Three','ثلاثة','تلاتة','ثري'],['Four','أربعة','أربعة','فور'],['Five','خمسة','خمسة','فايف'],
+      ['Six','ستة','ستة','سيكس'],['Seven','سبعة','سبعة','سِڤِن'],['Eight','ثمانية','تمانية','إيت'],
+      ['Nine','تسعة','تسعة','ناين'],['Ten','عشرة','عشرة','تِن'],['Twenty','عشرون','عشرين','تويني'],
+      ['Thirty','ثلاثون','تلاتين','ثيرتي'],['Forty','أربعون','أربعين','فورتي'],
+      ['Fifty','خمسون','خمسين','فيفتي'],['One hundred','مئة','مية','وَن هَندريد'],
+      ['One thousand','ألف','ألف','وَن ثاوزند'],
+    ],
+    pronouns:[
+      ['I','أنا','أنا','آي'],['You','أنت / أنتِ','أنت','يو'],['He','هو','هو','هي'],
+      ['She','هي','هي','شي'],['It','هو / هي (لشيء)','هو / هي','إت'],
+      ['We','نحن','نحنا','وي'],['They','هم / هن','هنّي','ذِي'],
+      ['My','ملكي','تبعي','ماي'],['Your','ملكك','تبعك','يور'],['His','ملكه','تبعه','هيز'],
+    ],
+    verbs:[
+      ['Work','يعمل','يشتغل','ووركس'],['Need','يحتاج','بده','نيد'],['Want','يريد','بده','وانت'],
+      ['Go','يذهب','يروح','غو'],['Come','يأتي','يجي','كَم'],['See','يرى','يشوف','سي'],
+      ['Check','يفحص','يشيك','تشيك'],['Start','يبدأ / يشغّل','يبدأ','ستارت'],
+      ['Stop','يوقف','يوقف','ستوب'],['Fix','يصلح','يصلح','فيكس'],
+      ['Help','يساعد','يساعد','هيلب'],['Open','يفتح','يفتح','أوبن'],
+      ['Close','يُغلق','يسكّر','كلوز'],['Call','يتصل','يتصل','كول'],
+      ['Report','يُبلّغ','يبلّغ','ريبورت'],['Write','يكتب','يكتب','رايت'],
+      ['Read','يقرأ','يقرا','ريد'],['Understand','يفهم','يفهم','أندرستاند'],
+      ['Speak','يتكلم','يحكي','سبيك'],['Move','يتحرك','يتحرك','موف'],
+    ],
+    sentences:[
+      ['I am ready','أنا مستعد','أنا جاهز','آي آم ريدي'],
+      ["I'm not ready",'أنا لست مستعداً','أنا مش جاهز','آيم نوت ريدي'],
+      ['Are you ready?','هل أنت مستعد؟','أنت جاهز؟','آر يو ريدي؟'],
+      ['The engine is running','المحرك يعمل','المحرك شغّال','ذا إنجن إز رَنينغ'],
+      ["The pump isn't working",'المضخة لا تعمل','الطلمبة مش شغّالة','ذا پَمب إزنت ووركينغ'],
+      ['Where is the engine room?','أين غرفة المحركات؟','وين غرفة الماتورات؟','ويير إز ذا إنجن روم؟'],
+      ['Call the captain now!','اتصل بالكابتن الآن!','اتصل بالكابتن هلق!','كول ذا كابتن ناو!'],
+      ['I will fix it','سأصلحه','رح أصلحه','آي وِل فيكس إت'],
+      ['This is an emergency','هذه حالة طارئة','هاد طوارئ','ذيس إز آن إميرجنسي'],
+    ],
+    time:[
+      ["What time is it?",'كم الساعة؟','قديش الساعة؟','واط تايم إز إت؟'],
+      ["It's 08:00",'الساعة الثامنة','الساعة تمانية','إتس زيرو إيت هَندريد'],
+      ["Half past three",'الثالثة والنصف','تلاتة ونص','هاف پاست ثري'],
+      ["Quarter to five",'الرابعة والثلاثة أرباع','أربعة وتلات أرباع','كوارتر تو فايف'],
+      ['Today','اليوم','اليوم','تودَي'],['Yesterday','أمس','مبارح','يِستردَي'],
+      ['Tomorrow','غداً','بكرا','تُمورو'],['Monday','الاثنين','الاثنين','مَندَي'],
+      ['Friday','الجمعة','الجمعة','فرايدَي'],['Weekend','نهاية الأسبوع','آخر الأسبوع','ويكِند'],
+    ],
+  };
+  el.innerHTML = makeTable(data[tab] || []);
+}
+
+// ── ELEMENTARY TABS ───────────────────────────────────────────
+function renderElemTabs(tab) {
+  const container = document.getElementById('elemTabsContent');
+  const data = {
+    restaurant:[
+      ['Menu','قائمة الطعام','منيو','منيو'],['Order','طلب','طلب / أوردر','أوردر'],
+      ['Bill','الحساب','الحساب','بيل'],['Waiter','نادل','كيلنر','ويتر'],
+      ['Table for two','طاولة لشخصين','طاولة لتنتين','تيبل فور تو'],
+      ['Grilled fish','السمك المشوي','السمك المشوي','غريلد فيش'],
+      ['Water and juice','ماء وعصير','ميّ وعصير','ووتر أند جوس'],
+      ['Keep the change','احتفظ بالباقي','الباقي إلك','كيب ذا تشينج'],
+    ],
+    shopping:[
+      ['How much is this?','بكم هذا؟','بقديش هاد؟','هاو مَتش إز ذيس؟'],
+      ['Too expensive','غالٍ جداً','غالي كتير','تو إكسبِنسيف'],
+      ['I want to buy','أريد الشراء','بدي أشتري','آي وانت تو باي'],
+      ['Pay by card','الدفع ببطاقة','أدفع بكارت','بِي باي كارد'],
+      ['What size?','ما المقاس؟','شو المقاس؟','واط سايز؟'],
+      ['Discount please','تخفيض من فضلك','خفضلي','ديسكاونت بليز'],
+    ],
+    airport:[
+      ['Passport','جواز سفر','باسبور','باسبورت'],
+      ['Boarding pass','بطاقة الصعود','ورقة الركوب','بوردينغ پاس'],
+      ['Seaman\'s book','دفتر البحار','دفتر البحار','سيمَنز بوك'],
+      ['I am joining my ship','سألتحق بسفينتي','رح ألحق بسفينتي','آي آم جوينينغ ماي شيب'],
+      ['Customs','الجمارك','الجمرك','كَستَمز'],
+      ['Departure','مغادرة','مغادرة','ديبارتشر'],
+      ['Arrival','وصول','وصول','أرايڤل'],
+    ],
+    hotel:[
+      ['Reservation','حجز','حجز','ريزيرڤيشن'],
+      ['Check-in','تسجيل الوصول','تشيك إن','تشيك إن'],
+      ['Check-out','تسجيل المغادرة','تشيك آوت','تشيك آوت'],
+      ['Wi-Fi password','رمز الواي فاي','باسورد الواي فاي','واي فاي باسوورد'],
+      ['Breakfast included','الفطور مشمول','الفطور مع الغرفة','بريكفست إنكلودد'],
+      ['Room service','خدمة الغرفة','سيرفيس الغرفة','روم سيرفيس'],
+    ],
+    directions:[
+      ['Go straight','امش مستقيماً','امشي دُغري','غو ستريت'],
+      ['Turn right','اتجه يميناً','دور عاليمين','تيرن رايت'],
+      ['Turn left','اتجه يساراً','دور عاليسار','تيرن ليفت'],
+      ['Next to','بجانب','جنب','نكست تو'],
+      ['Opposite','مقابل','قدّام','أوبوزيت'],
+      ['Near / Far','قريب / بعيد','قريب / بعيد','نيير / فار'],
+      ['Upstairs / Downstairs','فوق / تحت','فوق / تحت','أپستيرز / داونستيرز'],
+    ],
+    weather:[
+      ['Sunny','مشمس','مشمس','سَني'],['Cloudy','غائم','غيّم','كلاودي'],
+      ['Rainy','ممطر','عم يمطر','ريني'],['Stormy','عاصفة','عاصفة','ستورمي'],
+      ['Foggy','ضبابي','شبورة','فوغي'],['Calm sea','بحر هادئ','بحر هادي','كالم سي'],
+      ['Rough sea','بحر هائج','بحر هايج','رَف سي'],
+      ['Wave height','ارتفاع الأمواج','ارتفاع الموج','ويف هايت'],
+      ['Weather forecast','توقعات الطقس','توقعات الجو','ويذر فوركاست'],
+    ],
+    phone:[
+      ['Hello? This is…','ألو؟ هذا / هذه…','ألو؟ أنا…','هِلو؟ ذيس إز'],
+      ['Can I speak to…?','هل أتحدث مع…؟','قادر أحكي مع…؟','كان آي سبيك تو؟'],
+      ['Hold on please','أمهلني لحظة','استنى لحظة','هولد أون بليز'],
+      ['Call me back','اتصل بي مرة أخرى','رجعلي اتصال','كول مي باك'],
+      ['Wrong number','رقم خاطئ','رقم غلط','رونغ نَمبر'],
+      ['Speak slowly','تحدث ببطء','حكي بشوي','سبيك سلولي'],
+    ],
+  };
+  const rows = data[tab] || [];
+  // Create tab content divs if not exist
+  const tabId = `elem-${tab}`;
+  let tabEl = document.getElementById(tabId);
+  if (!tabEl) {
+    tabEl = document.createElement('div');
+    tabEl.id = tabId; tabEl.className = 'tab-content active';
+    container.innerHTML = '';
+    container.appendChild(tabEl);
+  }
+  container.innerHTML = `<div class="table-wrap">${makeTable(rows)}</div>`;
+}
+
+// ── INTERMEDIATE TABS ─────────────────────────────────────────
+function renderIntTabs(tab) {
+  const c = document.getElementById('intTabsContent');
+  const content = {
+    tenses: `
+      <div class="rule-box">
+        <div class="rule-title">📌 المضارع البسيط – Present Simple</div>
+        <div class="rule-body">للعادات والحقائق. I/You/We/They + فعل | He/She/It + فعل + s</div>
+        <div class="rule-example">I check the engine every day. She works the night shift.</div>
+      </div>
+      <div class="rule-box">
+        <div class="rule-title">📌 الماضي البسيط – Past Simple</div>
+        <div class="rule-body">للأحداث المنتهية. فعل + ed أو فعل غير منتظم. النفي: didn't + فعل</div>
+        <div class="rule-example">The pump stopped suddenly. I checked the engine this morning.</div>
+      </div>
+      <div class="rule-box">
+        <div class="rule-title">📌 المستقبل – Future (will)</div>
+        <div class="rule-body">للأحداث القادمة. will + فعل (للجميع). النفي: won't</div>
+        <div class="rule-example">I will fix it now. We will arrive at 14:00.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['I check','أفحص (الآن وعادةً)','عم فحص / بفحص','آي تشيك'],
+        ['I checked','فحصت (الماضي)','شيّكت','آي تشيكت'],
+        ['I will check','سأفحص (المستقبل)','رح فحص','آي وِل تشيك'],
+        ['I have checked','لقد فحصت','خلصت فحصت','آي هاف تشيكت'],
+        ['He works','هو يعمل','هو بيشتغل','هي ووركس'],
+        ['He worked','هو عمل','هو اشتغل','هي ووركت'],
+      ])}</div>`,
+    opinions:`
+      <div class="rule-box">
+        <div class="rule-title">💬 التعبير عن الرأي – Opinions</div>
+        <div class="rule-body">في الاجتماعات والعمل ستحتاج هذه العبارات لإيصال فكرتك باحترافية.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['I think that…','أعتقد أن…','بشوف إنه…','آي ثينك ذات'],
+        ['In my opinion…','في رأيي…','بنظري…','إن ماي أوبِنيَن'],
+        ['I agree','أوافق','معك حق','آي أغري'],
+        ['I disagree','لا أوافق','مش موافق','آي ديسأغري'],
+        ['Good idea','فكرة جيدة','فكرة حلوة','غود آيديا'],
+        ['The problem is…','المشكلة هي…','المشكلة إنه…','ذا پروبلم إز'],
+        ['The solution is…','الحل هو…','الحل إنه…','ذا سولوشن إز'],
+        ['I suggest that…','أقترح أن…','بقترح إنه…','آي سَجيست'],
+        ['I will handle it','سأتعامل معه','رح أتصرف','آي وِل هاندل إت'],
+      ])}</div>`,
+    emails:`
+      <div class="rule-box">
+        <div class="rule-title">✉️ كتابة الرسائل الرسمية</div>
+        <div class="rule-body">افتتاح → موضوع → تفاصيل → توصية → إغلاق</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['Dear Captain,','عزيزي الكابتن،','عزيزي الكابتن،','ديير كابتن'],
+        ['I am writing to inform you…','أكتب لأُعلمك…','بكتبلك عشان أعلمك…','آي آم رايتينغ تو إنفورم يو'],
+        ['I am writing regarding…','أكتب بخصوص…','بكتب بخصوص…','ريغاردينغ'],
+        ['Please find attached…','يرجى الاطلاع على المرفق','شوف المرفق','پليز فايند أتاتشد'],
+        ['Best regards,','مع أطيب التحيات،','مع التحية،','بيست ريغاردز'],
+        ['Yours sincerely,','مع خالص التحيات،','مع التقدير،','يورز سينسيرلي'],
+        ['Looking forward to your reply','أتطلع إلى ردك','منتظر ردك','لوكينغ فوروورد'],
+      ])}</div>`,
+    prepositions:`
+      <div class="rule-box">
+        <div class="rule-title">🔗 حروف الجر – Prepositions</div>
+        <div class="rule-body">تُستخدم لتحديد المكان والزمان والعلاقة بين الأشياء.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['in','في (داخل)','في / بـ','إن – in the engine room'],
+        ['on','على (سطح)','على / ع','أون – on the deck'],
+        ['at','في (وقت أو مكان محدد)','عند / بـ','آت – at the port'],
+        ['to','إلى','لـ','تو – go to the bridge'],
+        ['from','من','من','فروم – from Syria'],
+        ['for','لمدة / من أجل','لـ','فور – for two hours'],
+        ['with','مع','مع','ويذ – with the team'],
+        ['without','بدون','بدون','ويذأوت – without permit'],
+        ['near','قريب من','قريب','نيير – near the boiler'],
+        ['behind','خلف / وراء','ورا','بيهايند – behind the engine'],
+        ['during','خلال / أثناء','خلال','ديورينغ – during the watch'],
+      ])}</div>`,
+  };
+  c.innerHTML = `<div class="tab-content active">${content[tab] || ''}</div>`;
+}
+
+// ── MARITIME TABS ─────────────────────────────────────────────
+function renderMarTabs(tab) {
+  const c = document.getElementById('marTabsContent');
+  const content = {
+    shipparts: makeTable(VOCAB.filter(v=>v.cat==='maritime').map(v=>[v.en,v.ar,v.sy,v.p])),
+    engineroom: makeTable(VOCAB.filter(v=>v.cat==='engine').map(v=>[v.en,v.ar,v.sy,v.p])),
+    navigation: makeTable([
+      ['Navigation','ملاحة','ملاحة','نافيغيشن'],
+      ['Chart / Map','خريطة بحرية','خريطة','تشارت'],
+      ['Compass','بوصلة','بوصلة','كومپس'],
+      ['GPS','نظام تحديد المواقع','جيبيإس','جيبيإس'],
+      ['Radar','رادار','رادار','ريدار'],
+      ['Autopilot','ملاح آلي','أوتوپيلوت','أوتوپيلوت'],
+      ['Knots','عقدة (وحدة السرعة)','عقدة بحرية','نوتس'],
+      ['Heading','الاتجاه الحالي','الاتجاه','هيدينغ'],
+      ['ETA','وقت الوصول المتوقع','وقت الوصول','إيتيإي'],
+      ['Nautical mile','ميل بحري','ميل بحري','نوتيكل مايل'],
+      ['Tide','مد وجزر','مد وجزر','تايد'],
+      ['Waypoint','نقطة مسار','نقطة الطريق','ويپوينت'],
+    ]),
+    safety: makeTable(VOCAB.filter(v=>v.cat==='safety').map(v=>[v.en,v.ar,v.sy,v.p])),
+    cargo: makeTable([
+      ['Cargo','بضاعة / شحنة','بضاعة','كارغو'],
+      ['Container','حاوية','كونتينر','كونتينر'],
+      ['Loading','تحميل','تحميل','لودينغ'],
+      ['Discharging','تفريغ','تفريغ','ديستشارجينغ'],
+      ['Manifest','قائمة الشحن','مانيفيست','مانيفيست'],
+      ['Bill of Lading','بوليصة الشحن','بوليصة الشحن','بيل أوف ليدينغ'],
+      ['Draft','غاطس السفينة','غاطس','درافت'],
+      ['Dangerous cargo','بضاعة خطرة','بضاعة خطرة','دينجروس كارغو'],
+      ['Hatch cover','غطاء العنبر','غطاء العنبر','هاتش كوفر'],
+      ['Lashing','تثبيت البضاعة','تثبيت','لاشينغ'],
+      ['Berth','رصيف','رصيف','بيرث'],
+      ['Tugboat','قاطرة بحرية','طاغبوت','تَغبوت'],
+    ]),
+    jobs: makeTable([
+      ['Captain / Master','القبطان','الكابتن','كابتن'],
+      ['Chief Officer (C/O)','الضابط الأول','الضابط الأول','تشيف أوفيسر'],
+      ['Second Officer','الضابط الثاني','الضابط التاني','سِكِند أوفيسر'],
+      ['Chief Engineer','كبير المهندسين','الشيف إنجنير','تشيف إنجِنير'],
+      ['Second Engineer','المهندس الثاني','المهندس التاني','سِكِند إنجِنير'],
+      ['Third Engineer','المهندس الثالث','المهندس التالت','ثيرد إنجِنير'],
+      ['Electrician (ETO)','الكهربائي','الإلكتريشن','إليكتريشَن'],
+      ['Motorman','عامل المحركات','موتورمان','موتورمان'],
+      ['Oiler','الزيّات','الزيّات','أويلر'],
+      ['Boatswain (Bosun)','رئيس البحارة','البوسن','بوسن'],
+      ['Able Seaman (AB)','بحار ماهر','بحار ماهر','إيبل سيمَن'],
+      ['Cook / Steward','الطباخ / الكوك','الكوك','كوك'],
+      ['Cadet','طالب ضابط','كاديت','كاديت'],
+      ['Pilot','الملاح البحري','البيلوت','پايلوت'],
+    ]),
+    port: makeTable([
+      ['Port authority','سلطة الميناء','سلطة الميناء','پورت أوثورِتي'],
+      ['Port agent','وكيل الميناء','وكيل الميناء','پورت إيجنت'],
+      ['Pilot station','محطة الملاح','محطة البيلوت','پايلوت ستيشن'],
+      ['Customs officer','موظف الجمارك','عنصر الجمرك','كَستَمز أوفيسر'],
+      ['Notice of Readiness','إشعار الاستعداد','إشعار الجاهزية','نوتيس أوف ريدينيس'],
+      ['Mooring','إرساء / رسو','رسو','مورينغ'],
+      ['Fender','عازل الرصيف','فيندر','فيندر'],
+      ['Bollard','وتد الإرساء','وتد','بولارد'],
+    ]),
+    inspection: makeTable([
+      ['PSC Inspector','مفتش مراقبة دولة الميناء','مفتش الميناء','پي إس سي إنسپيكتر'],
+      ['Certificate','شهادة / وثيقة','شهادة','سيرتيفيكيت'],
+      ['Log book','سجل السفينة','دفتر السفينة','لوغ بوك'],
+      ['Deficiency','نقص / عيب','نقص','ديفيشنسي'],
+      ['Detention','احتجاز السفينة','احتجاز','ديتينشن'],
+      ['Fire drill','تدريب الحريق','تدريب الحريق','فاير دريل'],
+      ['Abandon ship drill','تدريب إخلاء السفينة','تدريب الإخلاء','أبندن شيب دريل'],
+      ['SOLAS','اتفاقية سلامة الأرواح','سولاس','سولاس'],
+      ['MARPOL','اتفاقية منع التلوث','ماربول','ماربول'],
+      ['ISM Code','قانون الإدارة الدولية للسلامة','قانون ISM','آيإسإم كود'],
+    ]),
+  };
+  c.innerHTML = `<div class="table-wrap">${content[tab] || ''}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CHIEF ENGINEER — COMPLETE SECTION
+// ══════════════════════════════════════════════════════════════
+function renderChiefTabs(tab) {
+  const c = document.getElementById('chiefTabsContent');
+  const content = {
+
+    vocab: `<div class="table-wrap">${makeTable([
+      ...VOCAB.filter(v=>v.cat==='chief').map(v=>[v.en,v.ar,v.sy,v.p]),
+      ['Engine order telegraph','تلغراف أوامر المحرك','تلغراف الماتور','إنجن أوردر تيليغراف'],
+      ['Full ahead','أقصى سرعة للأمام','أقصى سرعة قدام','فول أهيد'],
+      ['Slow ahead','سرعة بطيئة للأمام','سرعة بطيئة قدام','سلو أهيد'],
+      ['Stop engine','أوقف المحرك','وقّف الماتور','ستوب إنجن'],
+      ['Astern','للخلف','ورا','أسترن'],
+      ['Turbocharger surging','اضطراب ضاغط الهواء','اضطراب التيربو','تيربوتشارجر سيرجينغ'],
+      ['Crankcase inspection','فحص صندوق المرفق','فحص الكرانك','كرانككيس إنسپيكشن'],
+      ['Scavenging','نظام التهوية','تهوية','سكافِنجينغ'],
+      ['Cylinder liner','بطانة الأسطوانة','بطانة السلندر','سيليندر لاينر'],
+      ['Piston rings','حلقات المكبس','حلقات البيستون','پيستَن رينغز'],
+      ['Exhaust valve','صمام العادم','صمام العادم','إكسهوست ڤالف'],
+      ['Fuel rack','رف الوقود','رف الوقود','فيول راك'],
+      ['Turbocharger speed','سرعة التيربو','سرعة التيربو','تيربو سبيد'],
+      ['Power balance','توازن الطاقة','توازن الطاقة','پاور بالنس'],
+      ['Mean effective pressure','الضغط الفعلي المتوسط','الضغط الوسط','مين إفيكتيف پريشر'],
+    ])}</div>`,
+
+    commands: `
+      <div class="note-box"><span class="note-icon">⭐</span> هذه هي الأوامر اليومية التي يُصدرها Chief Engineer لفريقه. يجب أن تعرفها وتفهمها فوراً.</div>
+      <div class="table-wrap">${makeTable([
+        ['Reduce engine speed to slow ahead','خفّض سرعة المحرك إلى بطيء للأمام','خفّض سرعة الماتور','ريديوس إنجن سبيد تو سلو أهيد'],
+        ['Stop the auxiliary engine number 2','أوقف المحرك المساعد رقم 2','وقّف الماتور المساعد ٢','ستوب ذا أوكسيليري إنجن نَمبر تو'],
+        ['Switch the load to generator 3','حوّل الحمل إلى المولد ٣','حوّل الحمل ع الجنراتور ٣','سويتش ذا لود تو جِنِريتر ثري'],
+        ['Start the standby pump','شغّل المضخة الاحتياطية','شغّل الطلمبة الاحتياطية','ستارت ذا ستاندباي پَمب'],
+        ['Check the fuel oil pressure','افحص ضغط زيت الوقود','شيّك ضغط الفيول','تشيك ذا فيول أويل پريشر'],
+        ['Tighten the connection on pipe number 3','اشدد الوصلة على الأنبوب رقم ٣','شد الوصلة على المسرى ٣','تايتَن ذا كونيكشن'],
+        ['Replace the fuel filter','بدّل فلتر الوقود','بدّل فلتر الفيول','ريبليس ذا فيول فيلتر'],
+        ['Isolate the faulty pump','عزل المضخة المعطوبة','عزل الطلمبة المكسورة','آيسوليت ذا فولتي پَمب'],
+        ['Take the crankcase reading','خذ قراءة صندوق المرفق','خذ قراءة الكرانك','تيك ذا كرانككيس ريدينغ'],
+        ['Prepare for port arrival','جهّز للوصول إلى الميناء','جهّز للوصول للميناء','پريبير فور پورت أرايڤل'],
+        ['Inform the captain immediately','أبلّغ الكابتن فوراً','بلّغ الكابتن هلق','إنفورم ذا كابتن إميديَتلي'],
+        ['Enter the defect in the log book','سجّل العطل في الدفتر','دوّن العطل بالدفتر','إنتر ذا ديفيكت إن ذا لوغ بوك'],
+        ['Report to me when finished','أبلّغني عند الانتهاء','خبّرني لما تخلص','ريبورت تو مي ويين فينيشت'],
+        ['Order the spare part now','اطلب قطعة الغيار الآن','اطلب القطعة هلق','أوردر ذا سپير پارت ناو'],
+      ])}</div>`,
+
+    reports: `
+      <div class="rule-box">
+        <div class="rule-title">📋 تقارير Chief Engineer اليومية</div>
+        <div class="rule-body">الـ Chief Engineer يكتب تقارير يومية للكابتن وشركة الملاحة. هذه أهم العبارات المستخدمة.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['Engine noon report','تقرير الظهيرة للمحركات','تقرير الضهر للماتورات','إنجن نون ريبورت'],
+        ['Daily fuel consumption','الاستهلاك اليومي للوقود','الاستهلاك اليومي للفيول','ديلي فيول كونسَمشن'],
+        ['Running hours since last overhaul','ساعات التشغيل منذ آخر صيانة','ساعات تشغيل من آخر صيانة','رَنينغ آورز سينس لاست أوفرهول'],
+        ['Main engine: all parameters normal','المحرك الرئيسي: كل المؤشرات طبيعية','الماتور الرئيسي: كل شيء تمام','أول پارامِترز نورمال'],
+        ['Generator 1 on load, generator 2 standby','المولد ١ تحت الحمل، المولد ٢ احتياطي','الجنراتور ١ شغّال، الجنراتور ٢ احتياطي','جِنِريتر وَن أون لود، تو ستاندباي'],
+        ['Fuel oil level at 65%','مستوى زيت الوقود ٦٥٪','مستوى الفيول ٦٥٪','فيول أويل ليڤل آت 65%'],
+        ['Lubricating oil level normal','مستوى زيت التزليق طبيعي','مستوى الزيت طبيعي','لوبريكيتينغ أويل ليڤل نورمال'],
+        ['Cooling water temperature 72°C','درجة حرارة ماء التبريد ٧٢°','حرارة ميّ التبريد ٧٢ درجة','كولينغ ووتر تيمبريتشر 72°C'],
+        ['Bilge level normal, no leaks','مستوى البيلج طبيعي، لا تسربات','البيلج تمام، ما في تسرب','بيلج ليڤل نورمال، نو ليكس'],
+        ['Defect noted: pump seal leaking','عطل ملاحظ: تسرب في حشية المضخة','في عطل: حشية الطلمبة بتسرب','ديفيكت نوتِد: پَمب سيل ليكينغ'],
+        ['Action taken: seal replaced','الإجراء المتخذ: تم تغيير الحشية','الإجراء: بدّلنا الحشية','أكشن تيكن: سيل ريبليست'],
+        ['Next scheduled maintenance: 500 hours','الصيانة المجدولة القادمة: ٥٠٠ ساعة','الصيانة الجاية: ٥٠٠ ساعة','نيكست شيديولد مينتِنَنس: 500 آورز'],
+      ])}</div>
+      <div class="rule-box" style="margin-top:16px">
+        <div class="rule-title">📧 نموذج تقرير عطل (Defect Report)</div>
+        <div class="rule-body" style="direction:ltr;text-align:left;font-family:monospace;font-size:12px;line-height:2">
+          Subject: Defect Report – Generator No. 2<br>
+          Dear Captain,<br><br>
+          I am writing to inform you of a defect in generator No. 2.<br>
+          During the 03:00 watch, the cooling water temperature rose to 95°C.<br>
+          Action taken: Load transferred to generator No. 3. Pump impeller replaced.<br>
+          ETA for repair completion: 3 hours.<br>
+          I will keep you informed of progress.<br><br>
+          Best regards,<br>
+          [Chief Engineer Name]
+        </div>
+      </div>`,
+
+    meetings: `
+      <div class="rule-box">
+        <div class="rule-title">🤝 لغة الاجتماعات البحرية</div>
+        <div class="rule-body">Chief Engineer يترأس اجتماعات غرفة المحركات أسبوعياً. هذه أهم العبارات.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['Let\'s start the meeting','لنبدأ الاجتماع','خلينا نبدأ الاجتماع','ليتس ستارت ذا ميتينغ'],
+        ['Any defects to report?','هل هناك عطل للإبلاغ عنه؟','في أي عطل تبلغوني عنه؟','إيني ديفيكتس تو ريبورت؟'],
+        ['The priority this week is…','الأولوية هذا الأسبوع هي…','أولويتنا الأسبوع هاد…','ذا پرايوريتي ذيس ويك إز'],
+        ['Who is responsible for this?','من هو المسؤول عن هذا؟','مين مسؤول عن هاد؟','هو إز ريسپانسِبل فور ذيس؟'],
+        ['When will it be finished?','متى سينتهي؟','إيمتى رح يخلص؟','ويين وِل إت بي فينيشت؟'],
+        ['Do we have the spare part?','هل عندنا قطعة الغيار؟','عنا قطعة الغيار؟','دو وي هاف ذا سپير پارت؟'],
+        ['Order it immediately','اطلبها فوراً','اطلبها هلق','أوردر إت إميديَتلي'],
+        ['Safety first, always','السلامة أولاً، دائماً','السلامة قبل كل شيء','سيفتي فيرست، أولويز'],
+        ['Any questions?','هل هناك أسئلة؟','في أي سؤال؟','إيني كويستشنز؟'],
+        ['Meeting adjourned','انتهى الاجتماع','خلص الاجتماع','ميتينغ أدجيرند'],
+      ])}</div>`,
+
+    problems: `
+      <div class="note-box"><span class="note-icon">🔧</span> هذه المشاكل الشائعة في غرفة المحركات وكيف يتعامل معها Chief Engineer بالإنجليزية.</div>
+      <div class="table-wrap">${makeTable([
+        ['High temperature alarm','إنذار حرارة عالية','إنذار حرارة عالية','هاي تيمبريتشر الارم'],
+        ['Low oil pressure alarm','إنذار ضغط زيت منخفض','إنذار ضغط زيت وطي','لو أويل پريشر الارم'],
+        ['Pump failure','عطل في المضخة','عطل في الطلمبة','پَمب فيليور'],
+        ['Fuel leak','تسرب وقود','تسرب فيول','فيول ليك'],
+        ['Oil leak','تسرب زيت','تسرب زيت','أويل ليك'],
+        ['Overheating','ارتفاع درجة الحرارة','حرارة عالية','أوفرهيتينغ'],
+        ['Vibration','اهتزاز','اهتزاز / رجفان','ڤايبريشن'],
+        ['Black smoke','دخان أسود','دخان أسود','بلاك سموك'],
+        ['Water in fuel','ماء في الوقود','ميّ بالفيول','ووتر إن فيول'],
+        ['Bearing failure','عطل في المحمل','عطل بالكراسي','بيرينغ فيليور'],
+        ['I have identified the fault','حددت العطل','عرّفت العطل','آي هاف آيدِنتِفايد ذا فولت'],
+        ['The root cause is…','السبب الجذري هو…','أصل المشكلة إنه…','ذا روت كوز إز'],
+        ['Corrective action taken','تم اتخاذ الإجراء التصحيحي','أخذنا الإجراء الصح','كوريكتيف أكشن تيكن'],
+        ['No further action required','لا حاجة لإجراء إضافي','ما في شي ثاني لازم نعمله','نو فيرذر أكشن ريكوايَرد'],
+      ])}</div>`,
+
+    dialogues: `
+      <div class="dialogue-card">
+        <div class="dlg-title">💬 محادثة: اجتماع غرفة المحركات</div>
+        ${dlg('Chief Engineer','C/E','Let me start the meeting. Any defects this week?','لنبدأ الاجتماع. هل هناك عطل هذا الأسبوع؟','خلينا نبدأ. في أي عطل الأسبوع؟')}
+        ${dlg('2nd Engineer','2/E','Yes Chief. Generator 2 had high temperature alarm last night. I switched load to generator 3.','نعم شيف. المولد ٢ كان فيه إنذار حرارة البارحة. حوّلت الحمل للمولد ٣.','أيوا شيف. الجنراتور ٢ كان فيه إنذار حرارة البارح. حوّلت الحمل للجنراتور ٣.')}
+        ${dlg('Chief Engineer','C/E','Good quick action. What was the root cause?','عمل سريع ممتاز. ما هو السبب الجذري؟','تصرف سريع منيح. شو كان أصل المشكلة؟')}
+        ${dlg('2nd Engineer','2/E','The cooling water pump impeller was damaged. I replaced it. Generator 2 is back online.','دوّار مضخة التبريد كان تالف. بدّلته. المولد ٢ عاد للعمل.','بروبلر طلمبة التبريد كان تالف. بدّلته. الجنراتور ٢ رجع يشتغل.')}
+        ${dlg('Chief Engineer','C/E','Good. Enter it in the defect log and order a spare impeller. Safety first always.','جيد. سجّله في دفتر العطل واطلب دوّاراً احتياطياً. السلامة أولاً دائماً.','منيح. سجّله بالدفتر واطلب بروبلر احتياطي. السلامة دايماً أول.')}
+      </div>
+      <div class="dialogue-card">
+        <div class="dlg-title">💬 محادثة: تقرير رفع السرعة للكابتن</div>
+        ${dlg('Captain','Captain','Chief Engineer, can we increase to full speed? We are late.','كبير المهندسين، هل نستطيع الزيادة لأقصى سرعة؟ نحن متأخرون.','شيف إنجنير، نقدر نزيد لأقصى سرعة؟ نحنا متأخرين.')}
+        ${dlg('Chief Engineer','C/E','Captain, I recommend we stay at slow ahead for now. The main engine turbocharger is showing slightly high temperature.','كابتن، أوصي بالبقاء على سرعة بطيئة حالياً. تيربو المحرك الرئيسي يُظهر حرارة مرتفعة قليلاً.','كابتن، بنصح نضل على سرعة بطيئة هلق. التيربو عم يبيّن حرارة مرتفعة شوي.')}
+        ${dlg('Captain','Captain','How long will it take to resolve?','كم سيستغرق حل المشكلة؟','قديش رح تاخد المشكلة تنحل؟')}
+        ${dlg('Chief Engineer','C/E','Give me two hours to inspect and clean the turbocharger. Then we can safely go to full ahead.','أعطني ساعتين لفحص وتنظيف التيربو. بعدها نقدر الذهاب لأقصى سرعة بأمان.','أعطيني ساعتين لفحص وتنظيف التيربو. بعدها نقدر نروح لأقصى سرعة بأمان.')}
+        ${dlg('Captain','Captain','Understood. Keep me informed. Safety is priority.','مفهوم. أبقِني على اطلاع. السلامة أولوية.','مفهوم. خبّرني كل جديد. السلامة أول.')}
+      </div>`,
+  };
+  // create dynamic tab divs
+  const tabId = `chief-${tab}`;
+  let existing = document.getElementById(tabId);
+  if (!existing) {
+    existing = document.createElement('div');
+    existing.id = tabId;
+    existing.className = 'tab-content active';
+  }
+  c.innerHTML = `<div class="tab-content active">${content[tab] || ''}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  OILER — COMPLETE SECTION
+// ══════════════════════════════════════════════════════════════
+function renderOilerTabs(tab) {
+  const c = document.getElementById('oilTabsContent');
+  const content = {
+    vocab: `<div class="table-wrap">${makeTable([
+      ...VOCAB.filter(v=>v.cat==='oiler').map(v=>[v.en,v.ar,v.sy,v.p]),
+      ['Spanner / Wrench','مفتاح ربط','ربّاطة','سپانر / رِنتش'],
+      ['Screwdriver','مفك براغي','مفك','سكرودرايڤر'],
+      ['Hammer','مطرقة','مطرقة / شاكوش','هامر'],
+      ['File','مبرد','برد','فايل'],
+      ['Oil drum','برميل زيت','برميل زيت','أويل دروم'],
+      ['Funnel','قمع / قيف','قيف','فَنَل'],
+      ['Rag / Cloth','منديل تنظيف','مفرمة','راغ / كلوث'],
+      ['Drip pan','صينية التقطير','صينية الزيت','دريب پان'],
+      ['Absorbent','مادة ماصة للزيت','مادة ماصة','أبزوربنت'],
+      ['PPE (Personal Protective Equipment)','معدات الحماية الشخصية','معدات الوقاية','پي پي إي'],
+    ])}</div>`,
+
+    lubrication: `
+      <div class="rule-box">
+        <div class="rule-title">🛢️ التزليق – Lubrication</div>
+        <div class="rule-body">الزيّات مسؤول عن تزليق كل الأجزاء المتحركة في غرفة المحركات. هذه أهم المصطلحات والجمل.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['Check the oil level','افحص مستوى الزيت','شيّك مستوى الزيت','تشيك ذا أويل ليڤل'],
+        ['Top up the lubricating oil','أضف زيت التزليق','ضيف زيت التزليق','توپ أپ ذا لوبريكيتينغ أويل'],
+        ['Change the oil','غيّر الزيت','غيّر الزيت','تشينج ذا أويل'],
+        ['Grease the bearing','شحّم المحمل','شحّم الكراسي','غريس ذا بيرينغ'],
+        ['Apply grease to all grease nipples','ضع الشحم على كل حلمات الشحم','حط شحم على كل الحلمات','أبلاي غريس تو أول غريس نيپلز'],
+        ['The oil looks dirty','الزيت يبدو متسخاً','الزيت شكله وسخ','ذا أويل لوكس ديرتي'],
+        ['The oil is discoloured','لون الزيت تغيّر','لون الزيت اتغيّر','ذا أويل إز ديسكَلرد'],
+        ['There is water in the oil','هناك ماء في الزيت','في ميّ بالزيت','ذيير إز ووتر إن ذا أويل'],
+        ['Viscosity is too low','اللزوجة منخفضة جداً','اللزوجة واطية كتير','ڤيسكوسيتي إز تو لو'],
+        ['Oil sample taken for analysis','تم أخذ عينة الزيت للتحليل','أخذنا عينة زيت للتحليل','أويل سامپل تيكن فور أناليسس'],
+        ['Sump level normal','مستوى خزان الزيت طبيعي','مستوى البانيو طبيعي','سَمپ ليڤل نورمال'],
+        ['Topped up 5 litres of lube oil','أضفت ٥ لترات زيت تزليق','ضيفت ٥ لتر زيت','توپد أپ 5 ليترز'],
+      ])}</div>`,
+
+    pumps: `
+      <div class="rule-box">
+        <div class="rule-title">⚙️ المضخات – Pumps</div>
+        <div class="rule-body">الزيّات والموتورمان يعملان مع المضخات يومياً. هذه أهم الجمل المستخدمة.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['Start the pump','شغّل المضخة','شغّل الطلمبة','ستارت ذا پَمب'],
+        ['Stop the pump','أوقف المضخة','وقّف الطلمبة','ستوب ذا پَمب'],
+        ['The pump is running','المضخة تعمل','الطلمبة شغّالة','ذا پَمب إز رَنينغ'],
+        ['The pump is not running','المضخة لا تعمل','الطلمبة مش شغّالة','ذا پَمب إز نوت رَنينغ'],
+        ['Pump pressure is low','ضغط المضخة منخفض','ضغط الطلمبة واطي','پَمب پريشر إز لو'],
+        ['The pump is vibrating','المضخة تهتز','الطلمبة عم ترجف','ذا پَمب إز ڤايبريتينغ'],
+        ['Pump is making noise','المضخة تصدر صوتاً','الطلمبة عم تعمل صوت','پَمب إز ميكينغ نويز'],
+        ['Check the pump inlet strainer','افحص صافي مدخل المضخة','شيّك صافي مدخل الطلمبة','تشيك ذا پَمب إنليت ستريينر'],
+        ['Clean the strainer','نظّف الصافي','نظّف الصافي','كلين ذا ستريينر'],
+        ['The seal is leaking','الحشية تسرّب','الحشية بتسرّب','ذا سيل إز ليكينغ'],
+        ['Replace the seal','بدّل الحشية','بدّل الحشية','ريبليس ذا سيل'],
+        ['Close the suction valve','أغلق صمام السحب','سكّر صمام السحب','كلوز ذا سَكشن ڤالف'],
+        ['Bilge pump running, bilge level dropping','مضخة البيلج تعمل، مستوى البيلج ينخفض','طلمبة البيلج شغّالة، مستوى البيلج عم ينزل','بيلج پَمب رَنينغ، بيلج ليڤل دروپينغ'],
+      ])}</div>`,
+
+    maintenance: `
+      <div class="rule-box">
+        <div class="rule-title">🔨 الصيانة اليومية للزيّات</div>
+        <div class="rule-body">الزيّات يقوم بجولات منتظمة للفحص والصيانة. هذه أهم جمل التواصل أثناء العمل.</div>
+      </div>
+      <div class="table-wrap">${makeTable([
+        ['I am doing my rounds','أنا أقوم بجولة الفحص','أنا عم أعمل جولة','آي آم دوينغ ماي راوندز'],
+        ['All readings are normal','كل القراءات طبيعية','كل القراءات تمام','أول ريدينغز آر نورمال'],
+        ['I found an oil leak near pump 2','وجدت تسرب زيت قرب المضخة ٢','لقيت تسرب زيت جنب الطلمبة ٢','آي فاوند آن أويل ليك نيير پَمب تو'],
+        ['The bilge level is rising','مستوى البيلج يرتفع','مستوى البيلج عم يطلع','ذا بيلج ليڤل إز رايزينغ'],
+        ['I smell something burning','أشم رائحة احتراق','في ريحة حرق','آي سميل سَمثينغ بيرنينغ'],
+        ['The bearing is running hot','المحمل يعمل بحرارة عالية','الكراسي عم يشتغل بحرارة','ذا بيرينغ إز رَنينغ هوت'],
+        ['I need a size 24 spanner','أحتاج مفتاح ربط مقاس ٢٤','بدي ربّاطة مقاس ٢٤','آي نيد أ سايز تويني فور سپانر'],
+        ['Hold the flashlight please','امسك المصباح من فضلك','مسك الضو لو سمحت','هولد ذا فلاشلايت بليز'],
+        ['Can you help me here?','هل تستطيع مساعدتي هنا؟','تقدر تساعدني هون؟','كان يو هيلب مي هيير؟'],
+        ['The job is finished','العمل انتهى','الشغلة خلصت','ذا جوب إز فينيشت'],
+        ['I will report to the engineer','سأبلّغ المهندس','رح بلّغ المهندس','آي وِل ريبورت تو ذا إنجِنير'],
+        ['Everything is OK now','كل شيء بخير الآن','كل شيء تمام هلق','إيڤريثينغ إز أوكيي ناو'],
+        ['I cleaned the filter','نظّفت الفلتر','نظّفت الفلتر','آي كليند ذا فيلتر'],
+        ['The temperature is back to normal','الحرارة عادت للطبيعي','الحرارة رجعت للطبيعي','ذا تيمبريتشر إز باك تو نورمال'],
+      ])}</div>`,
+
+    dialogues: `
+      <div class="dialogue-card">
+        <div class="dlg-title">💬 محادثة: الزيّات يكتشف مشكلة</div>
+        ${dlg('Oiler (Mahmoud)','Oiler','Second Engineer, I smell something burning near the fuel pump.','المهندس الثاني، أشم رائحة احتراق قرب مضخة الوقود.','المهندس التاني، في ريحة حرق جنب طلمبة الوقود.')}
+        ${dlg('2nd Engineer','2/E','Show me. Where exactly?','أرني. أين بالضبط؟','ورجيني. وين بالضبط؟')}
+        ${dlg('Oiler (Mahmoud)','Oiler','Here, near the fuel injection pump on the starboard side. I can see oil on the pipe.','هنا، قرب مضخة حقن الوقود على الجانب الأيمن. أرى زيتاً على الأنبوب.','هون، جنب طلمبة الحقن على اليمين. شايف زيت على الأنبوب.')}
+        ${dlg('2nd Engineer','2/E','Good catch! The pipe connection is loose. Stop the pump now.','ملاحظة ممتازة! وصلة الأنبوب مرتخية. أوقف المضخة الآن.','ملاحظة حلوة! وصلة الأنبوب مرتخية. وقّف الطلمبة هلق.')}
+        ${dlg('Oiler (Mahmoud)','Oiler','Pump is stopped. Shall I bring the tools?','المضخة متوقفة. هل أحضر الأدوات؟','الطلمبة وقفت. بجيب العدة؟')}
+        ${dlg('2nd Engineer','2/E','Yes. Bring a spanner size 24. And a rag to clean the oil.','نعم. أحضر مفتاح ربط مقاس ٢٤. ومنديل لتنظيف الزيت.','أيوا. جيب ربّاطة مقاس ٢٤. ومفرمة تنظف الزيت.')}
+        ${dlg('Oiler (Mahmoud)','Oiler','Here. Shall I hold the flashlight?','تفضل. هل أمسك المصباح؟','تفضل. بمسك الضو؟')}
+        ${dlg('2nd Engineer','2/E','Yes please. You prevented a big problem today, Mahmoud. Well done!','نعم من فضلك. منعت مشكلة كبيرة اليوم يا محمود. أحسنت!','أيوا لو سمحت. منعت مشكلة كبيرة اليوم يا محمود. شاطر!')}
+      </div>
+      <div class="dialogue-card">
+        <div class="dlg-title">💬 محادثة: تسليم المناوبة</div>
+        ${dlg('Outgoing Oiler (Ali)','Oiler (off)','Omar, I am ready to hand over.','عمر، أنا مستعد للتسليم.','عمر، أنا جاهز أسلّم.')}
+        ${dlg('Incoming Oiler (Omar)','Oiler (on)','OK Ali. How is everything?','حسناً علي. كيف كل شيء؟','ماشي علي. كيف كل شيء؟')}
+        ${dlg('Outgoing Oiler (Ali)','Oiler (off)','All lubrication rounds done. Oil levels normal. I topped up 3 litres on the main engine.','كل جولات التزليق منجزة. مستويات الزيت طبيعية. أضفت ٣ لترات على المحرك الرئيسي.','كل جولات التزليق خلصت. مستويات الزيت تمام. ضيفت ٣ لتر على الماتور الكبير.')}
+        ${dlg('Outgoing Oiler (Ali)','Oiler (off)','One thing — bilge pump 3 is making a small noise. I told the engineer.','شيء واحد — مضخة البيلج ٣ تصدر صوتاً صغيراً. أخبرت المهندس.','شيء واحد — طلمبة البيلج ٣ عم تعمل صوت صغير. قلت للمهندس.')}
+        ${dlg('Incoming Oiler (Omar)','Oiler (on)','OK I will keep an eye on it. Get some rest Ali.','حسناً سأراقبها. استرح يا علي.','ماشي رح أحطها بعيني. استاحة منيحة يا علي.')}
+      </div>`,
+  };
+  c.innerHTML = `<div class="tab-content active">${content[tab] || ''}</div>`;
+}
+
+// ── EMERGENCY ─────────────────────────────────────────────────
+function renderEmergency() {
+  const c = document.getElementById('emergencyContent');
+  if (c.innerHTML) return;
+  c.innerHTML = `
+    <div class="table-wrap" style="margin-bottom:20px">${makeTable(VOCAB.filter(v=>v.cat==='emergency').map(v=>[v.en,v.ar,v.sy,v.p]))}</div>
+    <div class="rule-box" style="border-color:rgba(220,38,38,0.4)">
+      <div class="rule-title" style="color:#f87171">🆘 هيكل نداء MAYDAY</div>
+      <div class="rule-body" style="direction:ltr;text-align:left;font-family:monospace;line-height:2.2;font-size:12px">
+        1. MAYDAY MAYDAY MAYDAY<br>
+        2. This is [Ship Name] [Ship Name] [Ship Name]<br>
+        3. MAYDAY [Ship Name]<br>
+        4. Our position is [Latitude/Longitude or landmark]<br>
+        5. Nature of distress: [fire / sinking / collision / etc.]<br>
+        6. We have [number] persons on board<br>
+        7. We require [immediate assistance / medical help / evacuation]<br>
+        8. Over
+      </div>
+    </div>
+    <div class="dialogue-card">
+      <div class="dlg-title" style="color:#f87171">🚨 محادثة: نداء MAYDAY حقيقي</div>
+      ${dlg('Chief Engineer','C/E','MAYDAY MAYDAY MAYDAY. This is MV Pacific Star, Pacific Star, Pacific Star.','نداء استغاثة ×٣. هذه السفينة باسيفيك ستار ×٣.','ميداي ×٣. أنا سفينة پاسيفيك ستار ×٣.')}
+      ${dlg('Chief Engineer','C/E','MAYDAY Pacific Star. Position: 40°15N 029°30E. We have a fire in the engine room. 25 persons on board. We require immediate assistance. Over.','موقعنا: ٤٠-١٥ شمال ٢٩-٣٠ شرق. حريق في غرفة المحركات. ٢٥ شخص. نحتاج مساعدة فورية.','موقعنا ٤٠-١٥ شمال ٢٩-٣٠ شرق. حريق بغرفة الماتورات. ٢٥ شخص. بدنا مساعدة فورية.')}
+      ${dlg('Coast Guard','Coast Guard','Pacific Star, this is Istanbul Coast Guard. Received your MAYDAY. Help on the way. ETA 40 minutes. Over.','باسيفيك ستار، هذا خفر السواحل إسطنبول. استلمنا النداء. المساعدة في الطريق. الوصول في ٤٠ دقيقة.','پاسيفيك ستار، أنا خفر الشواطئ إسطنبول. وصلنا النداء. المساعدة بالطريق. رح نوصل ٤٠ دقيقة.')}
+    </div>`;
+}
+
+// ── RADIO ─────────────────────────────────────────────────────
+function renderRadio() {
+  const c = document.getElementById('radioContent');
+  if (c.innerHTML) return;
+  c.innerHTML = `
+    <div class="note-box">
+      <span class="note-icon">📻</span>
+      <strong>الهجاء البحري الدولي (NATO Phonetic Alphabet):</strong><br>
+      A=Alpha · B=Bravo · C=Charlie · D=Delta · E=Echo · F=Foxtrot · G=Golf · H=Hotel · I=India · J=Juliet · K=Kilo · L=Lima · M=Mike · N=November · O=Oscar · P=Papa · Q=Quebec · R=Romeo · S=Sierra · T=Tango · U=Uniform · V=Victor · W=Whiskey · X=X-ray · Y=Yankee · Z=Zulu
+    </div>
+    <div class="table-wrap" style="margin-bottom:20px">${makeTable(VOCAB.filter(v=>v.cat==='radio').map(v=>[v.en,v.ar,v.sy,v.p]))}</div>
+    <div class="dialogue-card">
+      <div class="dlg-title">📻 محادثة: التواصل الراديوي مع الميناء</div>
+      ${dlg('Pacific Star','Pacific Star','Batumi Port Control, Batumi Port Control. This is MV Pacific Star. Over.','مركز ميناء باتومي. هذه السفينة باسيفيك ستار. تفضل.','مركز ميناء باتومي. أنا سفينة پاسيفيك ستار. تفضل.')}
+      ${dlg('Port Control','Port Control','MV Pacific Star. This is Batumi Port Control. Go ahead. Over.','سفينة باسيفيك ستار. هذا مركز تحكم باتومي. تفضل.','سفينة پاسيفيك ستار. أنا مركز باتومي. تفضل.')}
+      ${dlg('Pacific Star','Pacific Star','Good morning. We are 20 nautical miles south. ETA 14:00. Request pilot. Over.','صباح الخير. نحن ٢٠ ميل بحري جنوب. وصولنا ١٤:٠٠. نطلب ملاحاً بحرياً. تفضل.','صباحو. نحنا ٢٠ ميل بحري جنوب. رح نوصل تنتين. بدنا بيلوت. تفضل.')}
+      ${dlg('Port Control','Port Control','Roger Pacific Star. Pilot ready at 13:30. Berth number 5. Over.','فهمت. الملاح جاهز في ١٣:٣٠. رصيف رقم ٥. تفضل.','وصل. البيلوت جاهز الساعة وحدة ونص. رصيف ٥. تفضل.')}
+      ${dlg('Pacific Star','Pacific Star','Roger. Berth 5. Switching to channel 12. Pacific Star out.','فهمت. رصيف ٥. ننتقل للقناة ١٢. باسيفيك ستار خارج.','وصل. رصيف ٥. رح نروح القناة ١٢. پاسيفيك ستار خارج.')}
+    </div>`;
+}
+
+// ── DIALOGUES ─────────────────────────────────────────────────
+function renderDialogues() {
+  const c = document.getElementById('dialoguesContent');
+  if (c.innerHTML) return;
+  c.innerHTML = `
+    <div class="dialogue-card">
+      <div class="dlg-title">💬 محادثة: في المطار (بحار يدخل ميناء أجنبي)</div>
+      ${dlg('Officer','Officer','Passport and boarding pass please.','جواز سفرك وبطاقة الصعود من فضلك.','الباسبور وورقة الركوب لو سمحت.')}
+      ${dlg('Sailor','Sailor','Here you are.','تفضل.','تفضل.')}
+      ${dlg('Officer','Officer','What is the purpose of your visit?','ما هو سبب زيارتك؟','شو سبب زيارتك؟')}
+      ${dlg('Sailor','Sailor','I am a sailor. I am joining my ship here.','أنا بحّار. سألتحق بسفينتي هنا.','أنا بحّار. رح ألحق بسفينتي هون.')}
+      ${dlg('Officer','Officer','Do you have a seaman\'s book?','هل معك دفتر البحار؟','معك دفتر البحار؟')}
+      ${dlg('Sailor','Sailor','Yes, here it is. Also the joining letter.','نعم، هو هنا. وأيضاً رسالة الالتحاق.','أيوا. هوي هون. وكمان كتاب الالتحاق.')}
+      ${dlg('Officer','Officer','Alright. Welcome. Enjoy your stay.','حسناً. أهلاً. استمتع بإقامتك.','ماشي. أهلاً. استمتع.')}
+    </div>
+    <div class="dialogue-card">
+      <div class="dlg-title">💬 محادثة: التحقق في الميناء</div>
+      ${dlg('Port Agent','Port Agent','Good morning Captain. I am the port agent.','صباح الخير كابتن. أنا وكيل الميناء.','صباحو كابتن. أنا وكيل الميناء.')}
+      ${dlg('Captain','Captain','Good morning. Welcome aboard.','صباح الخير. أهلاً بك على السفينة.','صباحو. أهلاً.')}
+      ${dlg('Port Agent','Port Agent','I need your crew list and last port clearance.','أحتاج قائمة طاقمك وشهادة المغادرة من آخر ميناء.','بدي قائمة الطاقم وشهادة المغادرة من آخر ميناء.')}
+      ${dlg('Captain','Captain','Here are all the documents.','هنا كل الوثائق.','هون كل الوثائق.')}
+      ${dlg('Port Agent','Port Agent','Perfect. Your berth is number 7. Pilot will be there at 09:00.','ممتاز. رصيفك رقم ٧. الملاح سيكون هناك الساعة ٩.','ممتاز. رصيفك ٧. البيلوت رح يكون هناك الساعة ٩.')}
+    </div>
+    <div class="dialogue-card">
+      <div class="dlg-title">💬 محادثة: الحياة اليومية على السفينة</div>
+      ${dlg('Cook','Cook','Good morning! Breakfast is ready!','صباح الخير جميعاً! الفطور جاهز!','صباحو كلكم! الفطور جاهز!')}
+      ${dlg('Sailor','Sailor','Thanks! What is for breakfast today?','شكراً! ماذا في الفطور اليوم؟','شكراً! شو في فطور اليوم؟')}
+      ${dlg('Cook','Cook','Eggs, bread, cheese, coffee and tea. Enjoy!','بيض، خبز، جبن، قهوة وشاي. شهية طيبة!','بيض، خبز، جبنة، قهوة وشاي. صحة وهنا!')}
+      ${dlg('Engineer','Engineer','Samir, more coffee please. Long night watch!','سامر، قهوة زيادة من فضلك. مناوبة ليلية طويلة!','سامر، قهوة زيادة لو سمحت. مناوبة ليلية طويلة!')}
+      ${dlg('Cook','Cook','Of course! Take as much as you want. You worked hard!','بالطبع! خذ ما تريد. لقد عملت بجد!','أكيد! خذ قدر ما تريد. اشتغلت كتير!')}
+    </div>`;
+}
+
+// ── DIALOGUE HELPER ───────────────────────────────────────────
+function dlg(name, shortName, en, ar, sy) {
+  const isA = ['Captain','C/E','Officer','Port Control','Port Agent','Coast Guard','Cook'].includes(name);
+  return `<div class="dlg-line ${isA?'a':'b'}">
+    <div class="dlg-speaker">${name}</div>
+    <div class="dlg-en">${en} <button class="play-btn" style="font-size:10px;padding:2px 8px" onclick="speak('${en.replace(/'/g,"\\'")}')">🔊</button></div>
+    <div class="dlg-ar">${ar}</div>
+    <div class="dlg-sy" style="font-size:11px;color:var(--gold2)">(سوري) ${sy}</div>
+  </div>`;
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetAll() {
+  localStorage.removeItem('meState');
+  state = { xp:0, streak:0, lastDate:'', correct:0, cards:0,
+    fcIndex:0, fcDeck:'all', fcShowing:false, quizScore:0, quizIndex:0,
+    quizDeck:'all', achievements:[] };
+  saveState(); updateXPUI();
+  showToast('🔄','تمت إعادة التعيين','بداية جديدة!');
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  updateXPUI();
+  fcDeckItems = shuffle([...VOCAB]);
+  renderFlashcard();
+  // render beginner alphabet on page load
+  renderBeginnerTabs();
+  // set due count
+  document.getElementById('dueCount').textContent = Math.min(20, VOCAB.length);
+  // check streak
+  const today = new Date().toDateString();
+  if (state.lastDate !== today) {
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    if (state.lastDate !== yesterday && state.lastDate !== '') state.streak = 0;
+  }
+});
+</script>
+
+</body>
+</html>
